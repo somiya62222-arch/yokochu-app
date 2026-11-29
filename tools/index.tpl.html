@@ -139,6 +139,12 @@ nav.tabs{background:var(--card);border-top:2px solid var(--line)}
 .tab[aria-current=page]{color:var(--acc)}
 .tcy{text-combine-upright:all;-webkit-text-combine:horizontal}
 
+.bnrs{display:grid;gap:12px;margin:4px 0 22px}
+.bnr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px;min-height:72px;padding:14px 18px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
+.bnr .bt{font-family:"Shippori Mincho","Noto Serif JP",serif;font-weight:700;font-size:20px;line-height:1.3}
+.bnr .bs{grid-row:2;font-size:13px;color:var(--mute)}
+.bnr .ba{grid-row:1/3;grid-column:2;font-size:26px;color:var(--acc)}
+.bnr:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -194,7 +200,17 @@ nav.tabs{background:var(--card);border-top:2px solid var(--line)}
 
 <section class="view" id="v-other"><div class="wrap band">
   <h2 class="sec">その他</h2>
-  <div class="chips" role="group" aria-label="種類" id="otherChips"></div>
+  <div class="bnrs">
+    <a class="bnr" href="https://www.yokohama-chuou.church" target="_blank" rel="noopener"><span class="bt">教会ホームページ</span><span class="bs">yokohama-chuou.church</span><span class="ba" aria-hidden="true">›</span></a>
+    <a class="bnr" href="https://www.instagram.com/yokohamachuouchurch/" target="_blank" rel="noopener"><span class="bt">教会Instagram</span><span class="bs">@yokohamachuouchurch</span><span class="ba" aria-hidden="true">›</span></a>
+  </div>
+  <div class="list"><a class="item" href="#radio"><h3>大宮牧師　ラジオ</h3><div class="meta"><span>あさのことば・ガチコミ</span></div><div class="go">ひらく ›</div></a></div>
+</div></section>
+
+<section class="view" id="v-radio"><div class="wrap band">
+  <button class="back" id="radioBack">‹ その他へ戻る</button>
+  <h2 class="sec">大宮牧師　ラジオ</h2>
+  <div class="chips" role="group" aria-label="番組" id="otherChips"></div>
   <div id="otherList"></div>
 </div></section>
 
@@ -307,8 +323,8 @@ function openRead(id){
   let html="",from="home";
   const s=SERMONS.find(x=>x.id===id);
   if(s){from="sermons";html=`<div class="meta" style="color:var(--mute);font-size:15px">${esc(jd(s.date))}　${esc(s.by)}</div><h2>${esc(s.title)}</h2><p style="color:var(--acc);font-weight:500;margin-bottom:0">${esc(s.ref)}</p><div class="blinks">${bibleHtml(s.ref)}</div><div style="margin-bottom:1em">${zukaiHtml(s)}</div>${s.lead?`<p style="color:var(--mute)">${esc(s.lead)}</p>`:""}${paras(s.body)}`}
-  else{const o=OTHER.find(x=>x.id===id&&x.links);if(!o)return false;from="other";html=`<h2>${esc(o.name)}</h2><p style="color:var(--mute)">押すと、その日の放送のページが開きます</p><div class="list">${o.links.map(l=>`<a class="item" href="${esc(l.url)}" target="_blank" rel="noopener">${l.date?`<div class="meta"><span>${esc(jd(l.date))}</span></div>`:""}<h3>${esc(l.title)}</h3><div class="go">ひらく ›</div></a>`).join("")}</div>`}
-  lastList=from;$("#readBody").innerHTML=html;show("read",from);return true;
+  else{const o=OTHER.find(x=>x.id===id&&x.links);if(!o)return false;from="radio";html=`<h2>${esc(o.name)}</h2><p style="color:var(--mute)">押すと、その日の放送のページが開きます</p><div class="list">${o.links.map(l=>`<a class="item" href="${esc(l.url)}" target="_blank" rel="noopener">${l.date?`<div class="meta"><span>${esc(jd(l.date))}</span></div>`:""}<h3>${esc(l.title)}</h3><div class="go">ひらく ›</div></a>`).join("")}</div>`}
+  lastList=from;$("#readBody").innerHTML=html;show("read",from==="radio"?"other":from);return true;
 }
 async function openDoc(id){
   const pools=[["home",PICKUP],["bulletin",BULLETINS],["monthly",MONTHLIES],["handouts",HANDOUTS],["cs",CS],["geppo",GEPPO],["shiryo",SHIRYO],["other",OTHER]];
@@ -341,12 +357,14 @@ function route(){
   if(!SERMONS)return;
   const h=location.hash.slice(1)||"home";
   if(["home","bulletin","monthly","geppo","sermons","handouts","cs","shiryo","other"].includes(h)){show(h);return}
+  if(h==="radio"){show("radio","other");return}
   if(h.startsWith("doc-")){openDoc(h.slice(4));return}
   if(!openRead(h))show("home");
 }
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{location.hash=b.dataset.v}));
 document.querySelectorAll(".seg").forEach(b=>b.addEventListener("click",()=>{location.hash=b.dataset.go}));
 $("#back").addEventListener("click",()=>{location.hash=lastList});
+$("#radioBack").addEventListener("click",()=>{location.hash="other"});
 $("#q").addEventListener("input",renderSermons);
 $("#csChips").addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c)return;csCat=c.dataset.c;renderCS()});
 $("#chips").addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c)return;cat=c.dataset.c;renderHandouts()});
