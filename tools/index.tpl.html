@@ -141,6 +141,11 @@ header.top .wrap{border-bottom:3px double var(--line);padding-bottom:10px}
 .wk .row.more{display:none}
 .wk.open .row.more{display:grid}
 .wkmore{display:flex;justify-content:center;align-items:center;width:100%;min-height:48px;background:none;border:0;color:var(--acc);font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.nshead{display:flex;gap:14px;align-items:baseline;border-bottom:1px dotted var(--dot);padding:10px 0 8px}
+.nsd{font-family:"Shippori Mincho","Noto Serif JP",serif;font-weight:700;font-size:19px;white-space:nowrap}
+.nsw{font-weight:700;font-size:18px}
+.nsbody{padding:10px 0 6px;font-size:17px;line-height:1.8}
+.nsbody .nst{font-family:"Shippori Mincho","Noto Serif JP",serif;font-weight:700;font-size:20px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:20px 0 6px}
 .tile{display:flex;align-items:center;justify-content:center;gap:10px;min-height:62px;background:var(--card);border:0;border-radius:12px;font-family:"Shippori Mincho","Noto Serif JP",serif;font-size:19px;font-weight:700;color:var(--ink);cursor:pointer}
 .tile .tdot{width:9px;height:9px;border-radius:50%;background:var(--gold);flex:none}
@@ -191,6 +196,7 @@ body.onhome nav.tabs{display:none}
     <div class="crow"><div class="cleft"><a class="open" id="coverOpen" href="#">要約を読む</a><div class="blinks" id="coverBible"></div><div id="coverZukai"></div></div><div class="photo" role="img" aria-label="横浜中央教会の礼拝堂"></div></div>
   </div></div>
   <div class="wrap">
+    <div class="band" id="nextSunBand" hidden><h2 class="sec wkhead">次主日の予定</h2><div id="nextSunList"></div></div>
     <div class="band"><h2 class="sec wkhead">今週の教会の予定</h2><p class="sub" id="weekSub"></p><div id="weekList"></div></div>
     <div class="tiles" role="navigation" aria-label="メニュー">
       <button class="tile" data-v="bulletin"><span class="tdot" aria-hidden="true"></span>週報など</button>
@@ -306,12 +312,30 @@ function renderHome(){
   const s=SERMONS[0];
   $("#coverKicker").textContent=`最新の説教　${+s.date.slice(5,7)}月${+s.date.slice(8,10)}日`;
   $("#coverTitle").innerHTML=esc(s.title).replace(/([、。])(?=\S)/g,"$1<br>");
-  $("#coverRef").textContent=`${s.ref}　｜　${s.by}`;
+  $("#coverRef").innerHTML=`${esc(s.ref)}<br>${esc(s.by)}`;
   $("#coverBible").innerHTML=bibleHtml(s.ref);$("#coverZukai").innerHTML=zukaiHtml(s);
   $("#coverOpen").href="#"+s.id;
   const wb=BULLETINS.find(b=>b.date===WEEK.from);
   $("#weekSub").textContent=`${jd(WEEK.from)}の週報より`;
-  let dc=0;const wrows=WEEK.items.map(i=>{if(i.day)dc++;return `<div class="row${i.day?"":" cont"}${dc>3?" more":""}"><div class="d">${esc(i.day)}</div><div><div class="w">${esc(i.what)}</div>${i.note?`<div class="t">${esc(i.note)}</div>`:""}</div></div>`}).join("");
+  const groups=[];WEEK.items.forEach(i=>{if(i.day||!groups.length)groups.push({day:i.day,rows:[]});groups[groups.length-1].rows.push(i)});
+  const sunIx=groups.map((g,ix)=>g.day.includes("（日）")?ix:-1).filter(x=>x>=0);
+  const nsIx=sunIx.length>=2?sunIx[sunIx.length-1]:-1;
+  const rowHtml=(i,more)=>`<div class="row${i.day?"":" cont"}${more?" more":""}"><div class="d">${esc(i.day)}</div><div><div class="w">${esc(i.what)}</div>${i.note?`<div class="t">${esc(i.note)}</div>`:""}</div></div>`;
+  const nsb=$("#nextSunBand");
+  if(nsIx>=0){
+    const g=groups[nsIx];nsb.hidden=false;
+    const srow=g.rows.find(i=>i.note&&i.note.includes("説教："));
+    let html="";
+    if(srow){
+      const m=srow.note.match(/説教：(.+?)「(.+?)」[\s　]*([^\n]+)/);
+      const hym=srow.note.match(/讃美歌：([^\n]+)/);
+      if(m)html+=`<div class="nshead"><span class="nsd">${esc(g.day)}</span><span class="nsw">${esc(srow.what)}</span></div><div class="nsbody"><div>${esc(m[1].trim())}</div><div class="nst">「${esc(m[2].trim())}」</div><div>${esc(m[3].trim())}</div>${hym?`<div>讃美歌：${esc(hym[1].trim())}</div>`:""}</div>`;
+    }
+    const others=g.rows.filter(i=>i!==srow);
+    if(others.length)html+=`<div class="wk">${others.map(i=>rowHtml(i,false)).join("")}</div>`;
+    $("#nextSunList").innerHTML=html;
+  }else{nsb.hidden=true;$("#nextSunList").innerHTML=""}
+  let dc=0;const wrows=groups.filter((g,ix)=>ix!==nsIx).map(g=>g.rows.map((i,j)=>{if(j===0)dc++;return rowHtml(i,dc>3)}).join("")).join("");
   $("#weekList").innerHTML=WEEK.items.length?`<div class="wk">${wrows}${dc>3?`<button class="wkmore" id="wkMore" type="button">今週の予定を全部見る</button>`:""}</div>`:emptyBox("今週の予定は準備中です","週報の報告欄から載せます");
   const wm=$("#wkMore");if(wm)wm.addEventListener("click",()=>{wm.closest(".wk").classList.add("open");wm.remove()});
 }
@@ -353,7 +377,7 @@ function renderDocs(){
   $("#monthlyList").innerHTML=`<div class="list">${MONTHLIES.map(mCard).join("")}</div>`;
 }
 const bibleHtml=ref=>{const l=bibleLinks(ref);return l.map(x=>`<a class="blink" href="${esc(x.url)}" target="_blank" rel="noopener">${l.length>1?esc(x.label)+"を":""}bible.comで読む（新共同訳）</a>`).join("")};
-const zukaiHtml=s=>s.zukai?`<div class="blinks"><a class="blink" href="#doc-${esc(s.zukai)}">図解（Gemini作成）を見る</a></div>`:"";
+const zukaiHtml=s=>s.zukai?`<div class="blinks"><a class="blink" href="#doc-${esc(s.zukai)}">図解（${s.zukaiBy==="Muse"?"Muse":"Gemini"}作成）を見る</a></div>`:"";
 const paras=a=>a.map(p=>`<p>${esc(p)}</p>`).join("");
 function openRead(id){
   let html="",from="home";
