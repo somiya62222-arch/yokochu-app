@@ -439,13 +439,20 @@ const sz=$("#sz");
 const setBig=on=>{document.documentElement.classList.toggle("big",on);sz.setAttribute("aria-pressed",on);sz.textContent=on?"文字をもとに":"文字を大きく";try{localStorage.setItem("big",on?"1":"0")}catch(e){}};
 sz.addEventListener("click",()=>setBig(!document.documentElement.classList.contains("big")));
 try{if(localStorage.getItem("big")==="1")setBig(true)}catch(e){}
+function bootRoute(){
+  const h=location.hash.slice(1);
+  if(h.startsWith("doc-")){openDoc(h.slice(4));return}
+  if(h&&!["home","bulletin","monthly","geppo","sermons","handouts","cs","shiryo","other","radio",""].includes(h)){if(openRead(h))return}
+  try{history.replaceState(null,"","#home")}catch(_){}
+  show("home");
+}
 window.addEventListener("hashchange",route);
 const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const raw=b64(ENC),salt=raw.slice(0,16),iv=raw.slice(16,28),ct=raw.slice(28);
 const KEYNAME="ycc-key";
 async function derive(pw){const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:600000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},true,["decrypt"])}
 async function tryKey(key){const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv},key,ct);return JSON.parse(new TextDecoder().decode(pt))}
-function boot(d,key){KEY=key;PICKUP=d.PICKUP||[];CS=d.CS||[];GEPPO=d.GEPPO||[];SHIRYO=d.SHIRYO||[];OTHER=d.OTHER||[];({BULLETINS,MONTHLIES,WEEK,SERMONS,HANDOUTS}=d);renderHome();renderSermons();renderHandouts();renderDocs();renderCS();renderShiryo();document.body.classList.add("open");route()}
+function boot(d,key){KEY=key;PICKUP=d.PICKUP||[];CS=d.CS||[];GEPPO=d.GEPPO||[];SHIRYO=d.SHIRYO||[];OTHER=d.OTHER||[];({BULLETINS,MONTHLIES,WEEK,SERMONS,HANDOUTS}=d);renderHome();renderSermons();renderHandouts();renderDocs();renderCS();renderShiryo();document.body.classList.add("open");bootRoute()}
 $("#lockForm").addEventListener("submit",async e=>{
   e.preventDefault();const pw=$("#pw").value.trim();if(!pw)return;
   const btn=$("#pwBtn");btn.disabled=true;btn.textContent="確認しています";$("#pwMsg").textContent="";
