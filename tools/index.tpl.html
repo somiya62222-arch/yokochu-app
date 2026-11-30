@@ -85,71 +85,95 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-to
 .tab[aria-current=page]{color:var(--acc);font-weight:700}
 @media(prefers-reduced-motion:no-preference){.view.on{animation:fade .25s ease}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
 
-/* 案2「週報の紙面」2026年11月：紙の色・藍の墨・朱の差し色、明朝の見出し、罫線で区切る */
-:root{--bg:light-dark(#f4efe4,#1a1c22);--card:light-dark(#efe8da,#22252d);--ink:light-dark(#26324a,#ebe5d7);--mute:light-dark(#5c5a52,#aaa497);--line:light-dark(#26324a,#8f8a7e);--dot:light-dark(#8a8576,#6d685e);--acc:light-dark(#a8432f,#e59a80);--paper:light-dark(#f4efe4,#1a1c22)}
-body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+/* HP案2ベース新デザイン 2026-11-30：HPのティール #529fb0/#367988 と金 #ac8a00、明朝、帯なし・細い線、ホームは1画面に大きく */
+:root{--bg:light-dark(#f8f3e8,#16191d);--card:light-dark(#efe8d8,#20242a);--ink:light-dark(#1e4149,#e9e4d8);--mute:light-dark(#6a6a5e,#a3a094);--line:light-dark(#367988,#7fa3ad);--dot:light-dark(#a89e83,#5d6058);--acc:light-dark(#367988,#8fc3cf);--gold:light-dark(#ac8a00,#d3af37);--red:light-dark(#b04a32,#e08a70);--paper:light-dark(#f8f3e8,#16191d)}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body.onhome{padding-bottom:20px}
 h1,h2,h3{font-family:"Shippori Mincho","Noto Serif JP",serif}
-header.top{background:var(--bg);color:var(--ink);padding:calc(14px + env(safe-area-inset-top)) 0 0}
-header.top .wrap{border-top:3px double var(--line);border-bottom:1px solid var(--line);padding-top:8px;padding-bottom:8px;margin:0 18px;max-width:684px}
-@media(min-width:756px){header.top .wrap{margin:0 auto}}
-.brand{font-family:"Shippori Mincho","Noto Serif JP",serif;font-size:24px;letter-spacing:.14em}
-.sz{background:transparent;border:1px solid var(--line);border-radius:0;color:var(--ink)}
-.cover{background:var(--bg);color:var(--ink);padding:14px 0 6px}
-.cover .wrap.cv{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:14px;align-items:start}
-.cover h1{writing-mode:vertical-rl;font-size:clamp(24px,7.6vw,32px);line-height:1.3;letter-spacing:.08em;margin:0;max-height:min(420px,92vw)}
-.vref{writing-mode:vertical-rl;font-size:15px;color:var(--acc);letter-spacing:.04em;white-space:nowrap}
-.cvR .kicker{font-size:13px;color:var(--acc);letter-spacing:.06em;margin-bottom:6px}
-.photo{aspect-ratio:900/840;max-height:none;margin:0 0 10px}
-.cover .open{display:flex;justify-content:center;margin-top:0;border-radius:0;background:transparent;border:1px solid var(--line);color:var(--ink)}
-.cover .blink,.blink{color:var(--ink)}
-.cover .blinks{justify-content:center}
+header.top{background:var(--bg);color:var(--ink);padding:calc(12px + env(safe-area-inset-top)) 0 0}
+header.top .wrap{border-bottom:3px double var(--line);padding-bottom:10px}
+.brand{font-family:"Shippori Mincho","Noto Serif JP",serif;font-size:25px;font-weight:500;letter-spacing:.12em}
+.sz{background:transparent;border:1.5px solid var(--acc);border-radius:22px;min-height:44px;padding:0 16px;font-size:15px;color:var(--acc);cursor:pointer}
+.cover{background:transparent;color:var(--ink);padding:4px 0 0}
+.cover .wrap{display:block}
+.cover .kicker{font-size:15px;font-weight:700;color:var(--red);letter-spacing:.06em}
+.cover .kicker::before{content:"●";font-size:.78em;margin-right:.45em;vertical-align:.12em}
+.cover h1{font-size:clamp(30px,8.6vw,42px);line-height:1.45;margin:8px 0 6px;font-weight:700}
+.cref{font-size:16px;color:var(--ink)}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) 44%;gap:18px;margin-top:16px;align-items:start}
+.photo{aspect-ratio:900/840;width:100%;background:url(cover.jpg) center top/cover no-repeat;border-radius:14px;margin:0}
+.cover .open{display:flex;justify-content:center;align-items:center;min-height:52px;padding:0 18px;border:1.5px solid var(--acc);border-radius:10px;background:transparent;color:var(--acc);font-weight:700;font-size:17px;text-decoration:none}
+.blinks{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:10px}
+.blink{display:inline-flex;align-items:center;min-height:40px;font-size:16px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.cover .blink{color:var(--ink)}
+#coverZukai .blinks{margin-top:0}
+#pickBand{padding:12px 0 0}
+.pickhead{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:9px 0}
+.ptag{background:var(--gold);color:#fff;font-size:13px;font-weight:700;letter-spacing:.14em;padding:4px 12px 4px 10px;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%);flex:none}
+.pickhead .pt{font-family:"Shippori Mincho","Noto Serif JP",serif;font-size:19px;font-weight:700}
+.pickitems{display:flex;flex-wrap:wrap;gap:2px 24px;padding:8px 0 2px}
+.pitem{display:inline-flex;align-items:center;min-height:40px;font-size:16px;font-weight:700;color:var(--acc);text-decoration:none}
 .band{padding:18px 0 22px}
-.sec{font-size:19px;border-top:1px solid var(--line);padding-top:10px;margin-bottom:8px}
+.sec{font-size:20px;border-top:2px solid var(--line);padding-top:12px;margin-bottom:8px}
+.sec.wkhead{border-top:0;text-align:center;font-size:21px;padding-top:4px}
+.sec.wkhead::before{content:"✦";color:var(--gold);margin-right:.4em;font-size:.85em}
 .sub{color:var(--mute);margin:0 0 10px}
+#weekSub{text-align:center;font-size:14px}
 .list{gap:0}
 .item{background:transparent;border:0;border-bottom:1px dotted var(--dot);border-radius:0;padding:12px 0}
 .item h3{font-size:19px}
 .item .meta{color:var(--acc)}
 .go{color:var(--mute)}
-.tag{background:transparent;border:1px solid var(--acc);border-radius:0;color:var(--acc)}
-.tag.old{background:transparent;border-color:var(--mute)}
-.chips{gap:6px}
-.chip{border-radius:0;border:1px solid var(--line);background:transparent;color:var(--ink)}
-.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper);font-weight:700}
-.search{border-radius:0;border:1px solid var(--line);background:light-dark(#fbf8f1,#22252d)}
-.empty{background:transparent;border-radius:0;border-color:var(--dot)}
+.tag{background:transparent;border:1px solid var(--gold);border-radius:10px;color:var(--gold)}
+.tag.old{background:transparent;border-color:var(--mute);color:var(--mute)}
+.chips{gap:8px}
+.chip{border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.search{border-radius:10px;border:1px solid var(--line);background:light-dark(#fffdf8,#22252d)}
+.empty{background:transparent;border-radius:12px;border-color:var(--dot)}
 .wk{background:transparent;border:0;border-radius:0}
-.wk .row{grid-template-columns:6em minmax(0,1fr);padding:8px 0;border-top:0;border-bottom:1px dotted var(--dot)}
-.wk .row.cont{border-top:0;padding-top:0;margin-top:-4px}
+.wk .row{display:grid;grid-template-columns:5.8em minmax(0,1fr);gap:12px;padding:12px 0;border-top:0;border-bottom:1px dotted var(--dot)}
+.wk .row.cont{border-top:0;padding-top:0;margin-top:-6px;border-bottom:1px dotted var(--dot)}
 .wk .row:has(+ .row.cont){border-bottom:0}
-.mon{color:var(--acc);font-family:"Shippori Mincho","Noto Serif JP",serif;font-weight:700;border-bottom:1px solid var(--line);padding-bottom:4px}
+.wk .d{font-family:"Shippori Mincho","Noto Serif JP",serif;font-weight:700;font-size:19px;white-space:nowrap}
+.wk .w{font-weight:700;font-size:18px}
+.wk .t{color:var(--mute);font-size:15px;white-space:pre-line}
+.wk .row.more{display:none}
+.wk.open .row.more{display:grid}
+.wkmore{display:flex;justify-content:center;align-items:center;width:100%;min-height:48px;background:none;border:0;color:var(--acc);font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:20px 0 6px}
+.tile{display:flex;align-items:center;justify-content:center;gap:10px;min-height:62px;background:var(--card);border:0;border-radius:12px;font-family:"Shippori Mincho","Noto Serif JP",serif;font-size:19px;font-weight:700;color:var(--ink);cursor:pointer}
+.tile .tdot{width:9px;height:9px;border-radius:50%;background:var(--gold);flex:none}
+.tile:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mon{color:var(--gold);font-family:"Shippori Mincho","Noto Serif JP",serif;font-weight:700;border-bottom:1px solid var(--line);padding-bottom:4px}
 article.read{background:transparent;border:0;border-radius:0;padding:4px 0 0}
 article.read h2{font-size:clamp(23px,6.4vw,30px)}
 article.read p{font-family:"Shippori Mincho","Noto Serif JP",serif;line-height:1.95}
-.back{color:var(--ink)}
+.back{color:var(--acc)}
 .pv{background:var(--card)}
 #lock{background:var(--bg);color:var(--ink)}
-#lock h1{font-family:"Shippori Mincho","Noto Serif JP",serif;letter-spacing:.14em;border-top:3px double var(--line);border-bottom:1px solid var(--line);padding:8px 0}
-#pw{border:1px solid var(--line);border-radius:0}
-#pwBtn{border-radius:0;background:var(--ink);color:var(--paper)}
-#pwMsg{color:var(--acc)}
-nav.tabs{background:var(--card);border-top:2px solid var(--line)}
-.tab{min-height:88px;writing-mode:vertical-rl;letter-spacing:.1em;font-size:13px;color:var(--ink)}
-.tab svg{display:none}
-.tab[aria-current=page]{color:var(--acc)}
+#lock h1{font-family:"Shippori Mincho","Noto Serif JP",serif;font-weight:500;letter-spacing:.14em;border-top:3px double var(--line);border-bottom:1px solid var(--line);padding:8px 0}
+#pw{border:1.5px solid var(--acc);border-radius:10px;background:#fff;color:#1e4149}
+#pwBtn{border-radius:26px;background:var(--acc);color:#fff}
+#pwMsg{color:var(--red)}
+nav.tabs{background:var(--paper);border-top:1px solid var(--line)}
+body.onhome nav.tabs{display:none}
+.tab{min-height:60px;font-size:11px;letter-spacing:0;color:var(--mute)}
+.tab svg{display:block}
+.tab[aria-current=page]{color:var(--acc);font-weight:700}
 .tcy{text-combine-upright:all;-webkit-text-combine:horizontal}
 
 .bnrs{display:grid;gap:12px;margin:4px 0 22px}
-.bnr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px;min-height:72px;padding:14px 18px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
+.bnr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px;min-height:72px;padding:14px 18px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none}
 .bnr .bt{font-family:"Shippori Mincho","Noto Serif JP",serif;font-weight:700;font-size:20px;line-height:1.3}
 .bnr .bs{grid-row:2;font-size:13px;color:var(--mute)}
-.bnr .ba{grid-row:1/3;grid-column:2;font-size:26px;color:var(--acc)}
+.bnr .ba{grid-row:1/3;grid-column:2;font-size:26px;color:var(--gold)}
 .bnr:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
 </head>
 <body>
 <div id="lock"><form id="lockForm" autocomplete="off">
-<svg width="56" height="80" viewBox="0 0 120 170" aria-hidden="true"><path d="M10 170V62a50 50 0 0 1 100 0v108z" fill="#1d1533"/><path d="M18 170V64a42 42 0 0 1 84 0v106z" fill="#f1d9a6"/><path d="M60 22v148M18 96h84" stroke="#1d1533" stroke-width="5"/></svg>
+<svg width="56" height="80" viewBox="0 0 120 170" aria-hidden="true"><path d="M10 170V62a50 50 0 0 1 100 0v108z" fill="#367988"/><path d="M18 170V64a42 42 0 0 1 84 0v106z" fill="#f1d9a6"/><path d="M60 22v148M18 96h84" stroke="#367988" stroke-width="5"/></svg>
 <h1>横浜中央教会</h1><p>教会員用のページです。<br>パスワードを入れてください。</p>
 <input id="pw" type="password" inputmode="numeric" aria-label="パスワード" autocomplete="current-password">
 <button id="pwBtn" type="submit">開く</button>
@@ -159,14 +183,23 @@ nav.tabs{background:var(--card);border-top:2px solid var(--line)}
 <header class="top"><div class="wrap"><div class="brand">横浜中央教会</div><button class="sz" id="sz" aria-pressed="false">文字を大きく</button></div></header>
 
 <section class="view" id="v-home">
-  <div class="cover"><div class="wrap cv">
+  <div class="wrap"><div class="band" id="pickBand" hidden></div></div>
+  <div class="cover"><div class="wrap">
+    <div class="kicker" id="coverKicker">最新の説教</div>
     <h1 id="coverTitle"></h1>
-    <div class="vref" id="coverRef"></div>
-    <div class="cvR"><div class="kicker" id="coverKicker">最新の説教</div><div class="photo" role="img" aria-label="横浜中央教会の礼拝堂"></div><a class="open" id="coverOpen" href="#">要約を読む</a><div class="blinks" id="coverBible"></div><div id="coverZukai"></div></div>
+    <div class="cref" id="coverRef"></div>
+    <div class="crow"><div class="cleft"><a class="open" id="coverOpen" href="#">要約を読む</a><div class="blinks" id="coverBible"></div><div id="coverZukai"></div></div><div class="photo" role="img" aria-label="横浜中央教会の礼拝堂"></div></div>
   </div></div>
   <div class="wrap">
-    <div class="band" id="pickBand" hidden><h2 class="sec">お知らせ</h2><div class="list" id="pickList"></div></div>
-    <div class="band"><h2 class="sec">今週の教会の予定</h2><p class="sub" id="weekSub"></p><div id="weekList"></div></div>
+    <div class="band"><h2 class="sec wkhead">今週の教会の予定</h2><p class="sub" id="weekSub"></p><div id="weekList"></div></div>
+    <div class="tiles" role="navigation" aria-label="メニュー">
+      <button class="tile" data-v="bulletin"><span class="tdot" aria-hidden="true"></span>週報など</button>
+      <button class="tile" data-v="sermons"><span class="tdot" aria-hidden="true"></span>説教</button>
+      <button class="tile" data-v="handouts"><span class="tdot" aria-hidden="true"></span>配布物</button>
+      <button class="tile" data-v="cs"><span class="tdot" aria-hidden="true"></span>教会学校</button>
+      <button class="tile" data-v="shiryo"><span class="tdot" aria-hidden="true"></span>資料</button>
+      <button class="tile" data-v="other"><span class="tdot" aria-hidden="true"></span>その他</button>
+    </div>
   </div>
 </section>
 
@@ -269,16 +302,18 @@ const mCard=m=>`<a class="item" ${lk(m)}><h3>${m.y}年${m.m}月の予定表</h3>
 
 const tate=(t,br)=>{let h=esc(String(t??"").replace(/([\d節章])\s*[-－–—~～〜]\s*(?=\d)/g,"$1ー")).replace(/[0-9]{1,3}/g,m=>`<span class="tcy">${m}</span>`);if(br)h=h.replace(/([。！？])(?=\S)/g,"$1<br>");return h};
 function renderHome(){
-  const pk=PICKUP.filter(p=>p.img&&!expired(p));$("#pickBand").hidden=!pk.length;const pg=[];pk.forEach(p=>{let x=pg.find(y=>y.k===(p.group||"お知らせ"));if(!x)pg.push(x={k:p.group||"お知らせ",a:[]});x.a.push(p)});$("#pickBand").innerHTML=pg.map(x=>`<h2 class="sec">${esc(x.k)}</h2><div class="list" style="margin-bottom:8px">${x.a.map(p=>`<a class="item" ${lk(p)}><h3>${esc(p.name)}</h3><div class="go">見る ›</div></a>`).join("")}</div>`).join("");
+  const pk=PICKUP.filter(p=>p.img&&!expired(p));$("#pickBand").hidden=!pk.length;const pg=[];pk.forEach(p=>{let x=pg.find(y=>y.k===(p.group||"お知らせ"));if(!x)pg.push(x={k:p.group||"お知らせ",a:[]});x.a.push(p)});$("#pickBand").innerHTML=pg.map(x=>`<div class="pickhead"><span class="ptag">PICKUP</span><span class="pt">${esc(x.k)}</span></div><div class="pickitems">${x.a.map(p=>`<a class="pitem" ${lk(p)}>${esc(p.name)} <span aria-hidden="true">›</span></a>`).join("")}</div>`).join("");
   const s=SERMONS[0];
   $("#coverKicker").textContent=`最新の説教　${+s.date.slice(5,7)}月${+s.date.slice(8,10)}日`;
-  $("#coverTitle").innerHTML=tate(s.title,true);
-  $("#coverRef").innerHTML=tate(`${s.ref}　${s.by}`);
+  $("#coverTitle").innerHTML=esc(s.title).replace(/([、。])(?=\S)/g,"$1<br>");
+  $("#coverRef").textContent=`${s.ref}　｜　${s.by}`;
   $("#coverBible").innerHTML=bibleHtml(s.ref);$("#coverZukai").innerHTML=zukaiHtml(s);
   $("#coverOpen").href="#"+s.id;
   const wb=BULLETINS.find(b=>b.date===WEEK.from);
   $("#weekSub").textContent=`${jd(WEEK.from)}の週報より`;
-  $("#weekList").innerHTML=WEEK.items.length?`<div class="wk">${WEEK.items.map(i=>`<div class="row${i.day?"":" cont"}"><div class="d">${esc(i.day)}</div><div><div>${esc(i.what)}</div>${i.note?`<div class="t">${esc(i.note)}</div>`:""}</div></div>`).join("")}</div>`:emptyBox("今週の予定は準備中です","週報の報告欄から載せます");
+  let dc=0;const wrows=WEEK.items.map(i=>{if(i.day)dc++;return `<div class="row${i.day?"":" cont"}${dc>3?" more":""}"><div class="d">${esc(i.day)}</div><div><div class="w">${esc(i.what)}</div>${i.note?`<div class="t">${esc(i.note)}</div>`:""}</div></div>`}).join("");
+  $("#weekList").innerHTML=WEEK.items.length?`<div class="wk">${wrows}${dc>3?`<button class="wkmore" id="wkMore" type="button">今週の予定を全部見る</button>`:""}</div>`:emptyBox("今週の予定は準備中です","週報の報告欄から載せます");
+  const wm=$("#wkMore");if(wm)wm.addEventListener("click",()=>{wm.closest(".wk").classList.add("open");wm.remove()});
 }
 function renderSermons(){
   const q=$("#q").value.trim();
@@ -350,6 +385,7 @@ async function openDoc(id){
 }
 function show(v,tabFor){
   document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id==="v-"+v));
+  document.body.classList.toggle("onhome",v==="home");
   let t=tabFor||v;if(t==="monthly"||t==="geppo")t="bulletin";
   document.querySelectorAll(".tab").forEach(b=>b.dataset.v===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   window.scrollTo(0,0);
@@ -363,6 +399,7 @@ function route(){
   if(!openRead(h))show("home");
 }
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{location.hash=b.dataset.v}));
+document.querySelectorAll(".tile").forEach(b=>b.addEventListener("click",()=>{location.hash=b.dataset.v}));
 document.querySelectorAll(".seg").forEach(b=>b.addEventListener("click",()=>{location.hash=b.dataset.go}));
 $("#back").addEventListener("click",()=>{location.hash=lastList});
 $("#radioBack").addEventListener("click",()=>{location.hash="other"});
