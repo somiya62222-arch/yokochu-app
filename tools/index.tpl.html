@@ -175,6 +175,14 @@ body.onhome nav.tabs{display:none}
 .bnr .ba{grid-row:1/3;grid-column:2;font-size:26px;color:var(--gold)}
 .bnr:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 
+/* ホーム上部の文字を少し小さく（2026-11-30）：次主日の予定をスクロールせずに見せる。bible.comのリンクは1行に収める */
+body.onhome .brand{font-size:clamp(23px,6.6vw,30px)}
+#v-home .band{padding:12px 0 14px}
+#v-home .cover h1{font-size:clamp(31px,8.8vw,42px);line-height:1.35}
+#v-home .cover .open{min-height:50px;font-size:17px}
+#v-home .crow{grid-template-columns:minmax(0,1fr) 32%;gap:14px;margin-top:12px}
+#v-home .blink{font-size:15px;white-space:nowrap}
+
 /* ホームの6項目を画面下部に固定（2026-11-30）：スクロールしても常に表示される */
 body.onhome{padding-bottom:calc(196px + env(safe-area-inset-bottom))}
 #v-home .tiles{position:fixed;left:0;right:0;bottom:0;z-index:6;max-width:720px;margin:0 auto;background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(30,65,73,.08);padding:10px max(18px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-right));gap:9px}
