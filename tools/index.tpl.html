@@ -187,6 +187,15 @@ body.onhome .brand{font-size:clamp(23px,6.6vw,30px)}
 body.onhome{padding-bottom:calc(196px + env(safe-area-inset-bottom))}
 #v-home .tiles{position:fixed;left:0;right:0;bottom:0;z-index:6;max-width:720px;margin:0 auto;background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(30,65,73,.08);padding:10px max(18px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-right));gap:9px}
 #v-home .tile{min-height:48px;font-size:18px;border-radius:10px}
+
+/* ホーム：バナー下の写真・説教題を小さく・聖句ボックス（2026-12-01） */
+.hero{width:100%;max-width:720px;margin:0 auto;aspect-ratio:1200/315;background:url(home.jpg) center/cover no-repeat}
+#v-home .cover h1{font-size:clamp(21px,5.7vw,23px);line-height:1.4}
+.vbox{border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0 2px;font-family:"Shippori Mincho","Noto Serif JP",serif;line-height:1.85;font-size:16px}
+.vbox .vref{display:block;text-align:right;font-size:14px;color:var(--mute);margin-top:4px}
+.nsroles{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;margin-top:10px;font-size:16px;line-height:1.7}
+.nsroles .rl{font-weight:700;margin-right:.5em}
+.nsroles .rc{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -201,10 +210,12 @@ body.onhome{padding-bottom:calc(196px + env(safe-area-inset-bottom))}
 <header class="top"><div class="wrap"><div class="brand">横浜中央教会</div><button class="sz" id="sz" aria-pressed="false">文字を大きく</button></div></header>
 
 <section class="view" id="v-home">
+  <div class="hero" role="img" aria-label="横浜中央教会の礼拝堂"></div>
   <div class="wrap"><div class="band" id="pickBand" hidden></div></div>
   <div class="cover"><div class="wrap">
     <div class="kicker" id="coverKicker">最新の説教</div>
     <h1 id="coverTitle"></h1>
+    <div class="vbox" id="coverVerse" hidden></div>
     <div class="cref" id="coverRef"></div>
     <div class="crow"><div class="cleft"><a class="open" id="coverOpen" href="#">要約を読む</a><div class="blinks" id="coverBible"></div><div id="coverZukai"></div></div><div class="photo" role="img" aria-label="横浜中央教会の礼拝堂"></div></div>
   </div></div>
@@ -326,6 +337,8 @@ function renderHome(){
   $("#coverKicker").textContent=`最新の説教　${+s.date.slice(5,7)}月${+s.date.slice(8,10)}日`;
   $("#coverTitle").innerHTML=esc(s.title).replace(/([、。])(?=\S)/g,"$1<br>");
   $("#coverRef").innerHTML=`${esc(s.ref)}<br>${esc(s.by)}`;
+  const cv=$("#coverVerse");
+  if(s.verseText){cv.hidden=false;cv.innerHTML=`${esc(s.verseText)}<span class="vref">${esc(s.verseRef||"")}</span>`}else{cv.hidden=true;cv.innerHTML=""}
   $("#coverBible").innerHTML=bibleHtml(s.ref);$("#coverZukai").innerHTML=zukaiHtml(s);
   $("#coverOpen").href="#"+s.id;
   const wb=BULLETINS.find(b=>b.date===WEEK.from);
@@ -342,7 +355,11 @@ function renderHome(){
     if(srow){
       const m=srow.note.match(/説教：(.+?)「(.+?)」[\s　]*([^\n]+)/);
       const hym=srow.note.match(/讃美歌：([^\n]+)/);
-      if(m)html+=`<div class="nshead"><span class="nsd">${esc(g.day)}</span><span class="nsw">${esc(srow.what)}</span></div><div class="nsbody"><div>${esc(m[1].trim())}</div><div class="nst">「${esc(m[2].trim())}」</div><div>${esc(m[3].trim())}</div>${hym?`<div>讃美歌：${esc(hym[1].trim())}</div>`:""}</div>`;
+      const rline=(srow.note.split("\n").find(l=>l.includes("司会："))||"");
+      const seg=(a,b)=>{const i=rline.indexOf(a);if(i<0)return"";const j=b?rline.indexOf(b,i+a.length):-1;return rline.slice(i+a.length,j<0?undefined:j).replace(/^[：　\s]+|[：　\s]+$/g,"")};
+      const chair=seg("司会","奏楽"),music=seg("奏楽","受付"),recept=seg("受付",null);
+      const roles=m&&(chair||music||recept)?`<div class="nsroles"><div><span class="rl">説教</span>${esc(m[1].trim())}</div><div><span class="rl">司会</span>${esc(chair)}</div><div><span class="rl">奏楽</span>${esc(music)}</div><div class="rc"><span class="rl">受付</span>${esc(recept)}</div></div>`:"";
+      if(m)html+=`<div class="nshead"><span class="nsd">${esc(g.day)}</span><span class="nsw">${esc(srow.what)}</span></div><div class="nsbody"><div>${esc(m[1].trim())}</div><div class="nst">「${esc(m[2].trim())}」</div><div>${esc(m[3].trim())}</div>${hym?`<div>讃美歌：${esc(hym[1].trim())}</div>`:""}${roles}</div>`;
     }
     const others=g.rows.filter(i=>i!==srow);
     if(others.length)html+=`<div class="wk">${others.map(i=>rowHtml(i,false)).join("")}</div>`;
