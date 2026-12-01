@@ -335,7 +335,8 @@ const tate=(t,br)=>{let h=esc(String(t??"").replace(/([\d節章])\s*[-－–—~
 function renderHome(){
   const pk=PICKUP.filter(p=>p.img&&!expired(p));$("#pickBand").hidden=!pk.length;const pg=[];pk.forEach(p=>{let x=pg.find(y=>y.k===(p.group||"お知らせ"));if(!x)pg.push(x={k:p.group||"お知らせ",a:[]});x.a.push(p)});$("#pickBand").innerHTML=pg.map(x=>`<div class="pickhead"><span class="ptag">PICKUP</span><span class="pt">${esc(x.k)}</span></div><div class="pickitems">${x.a.map(p=>`<a class="pitem" ${lk(p)}>${esc(p.name)} <span aria-hidden="true">›</span></a>`).join("")}</div>`).join("");
   const s=SERMONS[0];
-  $("#coverKicker").textContent=`最新の説教　${+s.date.slice(5,7)}月${+s.date.slice(8,10)}日`;
+  const coverLead=s.lead?s.lead.replace(/の説教$/,""):"";
+  $("#coverKicker").textContent=`最新の説教　${+s.date.slice(5,7)}月${+s.date.slice(8,10)}日${coverLead?"　"+coverLead:""}`;
   $("#coverTitle").innerHTML=esc(s.title).replace(/([、。])(?=\S)/g,"$1<br>");
   $("#coverRef").innerHTML=`${esc(s.ref)}<br>${esc(s.by)}`;
   const cv=$("#coverVerse");
