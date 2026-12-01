@@ -77,6 +77,7 @@ body.open #lock{display:none}
 .pv{margin:14px -20px 0;overflow-x:auto;background:light-dark(#efece6,#120f18)}
 .pv img{display:block;width:100%;height:auto;margin:0 0 6px;cursor:zoom-in}
 .pv.zoom img{width:240%;max-width:none;cursor:zoom-out}
+.dlbtn{display:block;width:fit-content;margin:8px auto 20px;padding:7px 18px;border:1.5px solid var(--acc);border-radius:999px;background:transparent;color:var(--acc);font-size:14px;font-family:inherit;cursor:pointer}
 .hint{font-size:14px;color:var(--mute);margin-top:10px}
 .note{font-size:14px;color:var(--mute);margin-top:18px}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
@@ -416,6 +417,14 @@ function openRead(id){
   else{const o=OTHER.find(x=>x.id===id&&x.links);if(!o)return false;from="radio";html=`<h2>${esc(o.name)}</h2><p style="color:var(--mute)">押すと、その日の放送のページが開きます</p><div class="list">${o.links.map(l=>`<a class="item" href="${esc(l.url)}" target="_blank" rel="noopener">${l.date?`<div class="meta"><span>${esc(jd(l.date))}</span></div>`:""}<h3>${esc(l.title)}</h3><div class="go">ひらく ›</div></a>`).join("")}</div>`}
   lastList=from;$("#readBody").innerHTML=html;show("read",from==="radio"?"other":from);return true;
 }
+function dlPage(b64,name){
+  try{
+    const bin=atob(b64);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+    const url=URL.createObjectURL(new Blob([u8],{type:"image/jpeg"}));
+    const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+  }catch(_){}
+}
 async function openDoc(id){
   const pools=[["home",PICKUP],["bulletin",BULLETINS],["monthly",MONTHLIES],["handouts",HANDOUTS],["cs",CS],["geppo",GEPPO],["shiryo",SHIRYO],["other",OTHER]];
   let o=null,from="home";for(const [k,a] of pools){const f=a.find(x=>x.img===id);if(f){o=f;from=k;break}}
@@ -432,9 +441,13 @@ async function openDoc(id){
     const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(j.iv)},KEY,b64(j.ct));
     const imgs=JSON.parse(new TextDecoder().decode(pt));
     const pv=$("#pv");if(!pv)return;
-    pv.innerHTML=imgs.map((x,i)=>`<img alt="${esc(title)} ${i+1}ページ" src="data:image/jpeg;base64,${x}">`).join("");
-    pv.addEventListener("click",()=>pv.classList.toggle("zoom"));
-    $("#readBody .hint").textContent="画像をタップすると拡大します。もう一度タップで元に戻ります";
+    pv.innerHTML=imgs.map((x,i)=>`<img alt="${esc(title)} ${i+1}ページ" src="data:image/jpeg;base64,${x}"><button type="button" class="dlbtn" data-dl="${i}">${imgs.length>1?(i+1)+"ページ目をダウンロード":"ダウンロード"}</button>`).join("");
+    pv.addEventListener("click",e=>{
+      const b=e.target.closest("[data-dl]");
+      if(b){dlPage(imgs[+b.dataset.dl],`${id}-${+b.dataset.dl+1}.jpg`);return}
+      pv.classList.toggle("zoom");
+    });
+    $("#readBody .hint").textContent="画像をタップすると拡大します。もう一度タップで元に戻ります。下のボタンで画像を保存できます";
   }catch(_){const h=$("#readBody .hint");if(h)h.textContent="読み込めませんでした。通信環境を確かめて、もう一度開いてください"}
 }
 function show(v,tabFor){
