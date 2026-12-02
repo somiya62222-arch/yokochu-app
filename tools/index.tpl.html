@@ -414,7 +414,7 @@ const paras=a=>a.map(p=>`<p>${esc(p)}</p>`).join("");
 function openRead(id){
   let html="",from="home";
   const s=SERMONS.find(x=>x.id===id);
-  if(s){from="sermons";html=`<div class="meta" style="color:var(--mute);font-size:15px">${esc(jd(s.date))}　${esc(s.by)}</div><h2>${esc(s.title)}</h2><p style="color:var(--acc);font-weight:500;margin-bottom:0">${esc(s.ref)}</p><div class="blinks">${bibleHtml(s.ref)}</div><div style="margin-bottom:1em">${zukaiHtml(s)}</div>${s.lead?`<p style="color:var(--mute)">${esc(s.lead)}</p>`:""}${paras(s.body)}`}
+  if(s){from="sermons";html=`<div class="meta" style="color:var(--mute);font-size:15px">${esc(jd(s.date))}　${esc(s.by)}</div><h2>${esc(s.title)}</h2><p style="color:var(--acc);font-weight:500;margin-bottom:0">${esc(s.ref)}</p><div class="blinks">${bibleHtml(s.ref)}</div><div style="margin-bottom:1em">${zukaiHtml(s)}</div>${s.verseText?`<div class="vbox">${esc(s.verseText)}<span class="vref">${esc(s.verseRef||"")}</span></div>`:""}${s.lead?`<p style="color:var(--mute)">${esc(s.lead)}</p>`:""}${paras(s.body)}`}
   else{const o=OTHER.find(x=>x.id===id&&x.links);if(!o)return false;from="radio";html=`<h2>${esc(o.name)}</h2><p style="color:var(--mute)">押すと、その日の放送のページが開きます</p><div class="list">${o.links.map(l=>`<a class="item" href="${esc(l.url)}" target="_blank" rel="noopener">${l.date?`<div class="meta"><span>${esc(jd(l.date))}</span></div>`:""}<h3>${esc(l.title)}</h3><div class="go">ひらく ›</div></a>`).join("")}</div>`}
   lastList=from;$("#readBody").innerHTML=html;show("read",from==="radio"?"other":from);return true;
 }
