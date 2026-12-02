@@ -201,6 +201,12 @@ body.onhome{padding-bottom:calc(196px + env(safe-area-inset-bottom))}
 #v-home .crow{display:block;margin-top:12px}
 .clinks{display:flex;flex-wrap:wrap;gap:2px 18px;align-items:center;margin-top:8px}
 .clinks .blinks{flex-direction:row;flex-wrap:wrap;margin-top:0}
+/* 下部メニュー：縦長・太字で見やすく（2026-12-02） */
+.tab{min-height:72px;font-size:12px;font-weight:700;color:var(--ink);gap:3px}
+.tab svg{width:26px;height:26px;stroke-width:1.9}
+.tab[aria-current=page]{color:var(--acc)}
+/* 項目チップ（週報・予定表・月報など）：文字を太字に（2026-12-02） */
+.chip{font-weight:700}
 .nsroles{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;margin-top:10px;font-size:16px;line-height:1.7}
 .nsroles .rl{font-weight:700;margin-right:.5em}
 .nsroles .rc{grid-column:1/-1}
