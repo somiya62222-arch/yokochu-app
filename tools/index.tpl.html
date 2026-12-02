@@ -194,6 +194,13 @@ body.onhome{padding-bottom:calc(196px + env(safe-area-inset-bottom))}
 #v-home .cover h1{font-size:clamp(21px,5.7vw,23px);line-height:1.4}
 .vbox{border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0 2px;font-family:"Shippori Mincho","Noto Serif JP",serif;line-height:1.85;font-size:16px}
 .vbox .vref{display:block;text-align:right;font-size:14px;color:var(--mute);margin-top:4px}
+/* ホーム：イルミネーション写真・PICKUP二行・説教リンク整理（2026-12-02） */
+.pickrow{display:grid;grid-template-columns:minmax(0,1fr) 32%;gap:14px;align-items:start;margin-top:8px}
+#pickBand .pickitems{flex-direction:column;flex-wrap:nowrap;gap:0}
+.pickphoto{aspect-ratio:1/1;background:url(illum.jpg) center/cover no-repeat;border-radius:10px}
+#v-home .crow{display:block;margin-top:12px}
+.clinks{display:flex;flex-wrap:wrap;gap:2px 18px;align-items:center;margin-top:8px}
+.clinks .blinks{flex-direction:row;flex-wrap:wrap;margin-top:0}
 .nsroles{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;margin-top:10px;font-size:16px;line-height:1.7}
 .nsroles .rl{font-weight:700;margin-right:.5em}
 .nsroles .rc{grid-column:1/-1}
@@ -211,14 +218,13 @@ body.onhome{padding-bottom:calc(196px + env(safe-area-inset-bottom))}
 <header class="top"><div class="wrap"><div class="brand">横浜中央教会</div><button class="sz" id="sz" aria-pressed="false">文字を大きく</button></div></header>
 
 <section class="view" id="v-home">
-  <div class="hero" role="img" aria-label="横浜中央教会の礼拝堂"></div>
   <div class="wrap"><div class="band" id="pickBand" hidden></div></div>
   <div class="cover"><div class="wrap">
     <div class="kicker" id="coverKicker">最新の説教</div>
     <h1 id="coverTitle"></h1>
-    <div class="vbox" id="coverVerse" hidden></div>
     <div class="cref" id="coverRef"></div>
-    <div class="crow"><div class="cleft"><a class="open" id="coverOpen" href="#">要約を読む</a><div class="blinks" id="coverBible"></div><div id="coverZukai"></div></div><div class="photo" role="img" aria-label="横浜中央教会の礼拝堂"></div></div>
+    <div class="vbox" id="coverVerse" hidden></div>
+    <div class="crow"><div class="cleft"><a class="open" id="coverOpen" href="#">要約を読む</a><div class="clinks"><div class="blinks" id="coverBible"></div><div id="coverZukai"></div></div></div></div>
   </div></div>
   <div class="wrap">
     <div class="band" id="nextSunBand" hidden><h2 class="sec wkhead">次主日の予定</h2><div id="nextSunList"></div></div>
@@ -333,7 +339,7 @@ const mCard=m=>`<a class="item" ${lk(m)}><h3>${m.y}年${m.m}月の予定表</h3>
 
 const tate=(t,br)=>{let h=esc(String(t??"").replace(/([\d節章])\s*[-－–—~～〜]\s*(?=\d)/g,"$1ー")).replace(/[0-9]{1,3}/g,m=>`<span class="tcy">${m}</span>`);if(br)h=h.replace(/([。！？])(?=\S)/g,"$1<br>");return h};
 function renderHome(){
-  const pk=PICKUP.filter(p=>p.img&&!expired(p));$("#pickBand").hidden=!pk.length;const pg=[];pk.forEach(p=>{let x=pg.find(y=>y.k===(p.group||"お知らせ"));if(!x)pg.push(x={k:p.group||"お知らせ",a:[]});x.a.push(p)});$("#pickBand").innerHTML=pg.map(x=>`<div class="pickhead"><span class="ptag">PICKUP</span><span class="pt">${esc(x.k)}</span></div><div class="pickitems">${x.a.map(p=>`<a class="pitem" ${lk(p)}>${esc(p.name)} <span aria-hidden="true">›</span></a>`).join("")}</div>`).join("");
+  const pk=PICKUP.filter(p=>p.img&&!expired(p));$("#pickBand").hidden=!pk.length;const pg=[];pk.forEach(p=>{let x=pg.find(y=>y.k===(p.group||"お知らせ"));if(!x)pg.push(x={k:p.group||"お知らせ",a:[]});x.a.push(p)});$("#pickBand").innerHTML=`${pg.map(x=>`<div class="pickhead"><span class="ptag">PICKUP</span><span class="pt">${esc(x.k)}</span></div>`).join("")}<div class="pickrow"><div class="pickleft">${pg.map(x=>`<div class="pickitems">${x.a.map(p=>`<a class="pitem" ${lk(p)}>${esc(p.name)} <span aria-hidden="true">›</span></a>`).join("")}</div>`).join("")}</div><div class="pickphoto" role="img" aria-label="横浜中央教会のクリスマスイルミネーション"></div></div>`;
   const s=SERMONS[0];
   const coverLead=s.lead?s.lead.replace(/の説教$/,""):"";
   $("#coverKicker").textContent=`最新の説教　${+s.date.slice(5,7)}月${+s.date.slice(8,10)}日${coverLead?"　"+coverLead:""}`;
