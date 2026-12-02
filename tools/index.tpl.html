@@ -87,7 +87,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-to
 @media(prefers-reduced-motion:no-preference){.view.on{animation:fade .25s ease}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
 
 /* HP案2ベース新デザイン 2026-11-30：HPのティール #529fb0/#367988 と金 #ac8a00、明朝、帯なし・細い線、ホームは1画面に大きく */
-:root{--bg:light-dark(#f8f3e8,#16191d);--card:light-dark(#efe8d8,#20242a);--ink:light-dark(#1e4149,#e9e4d8);--mute:light-dark(#6a6a5e,#a3a094);--line:light-dark(#367988,#7fa3ad);--dot:light-dark(#a89e83,#5d6058);--acc:light-dark(#367988,#8fc3cf);--gold:light-dark(#ac8a00,#d3af37);--red:light-dark(#b04a32,#e08a70);--paper:light-dark(#f8f3e8,#16191d)}
+:root{--bg:light-dark(#f8f3e8,#16191d);--card:light-dark(#efe8d8,#20242a);--ink:light-dark(#1e4149,#e9e4d8);--mute:light-dark(#6a6a5e,#a3a094);--line:light-dark(#367988,#7fa3ad);--dot:light-dark(#a89e83,#5d6058);--acc:light-dark(#367988,#8fc3cf);--gold:light-dark(#8a6d00,#d3af37);--red:light-dark(#b04a32,#e08a70);--paper:light-dark(#f8f3e8,#16191d)}
 body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 body.onhome{padding-bottom:20px}
 h1,h2,h3{font-family:"Shippori Mincho","Noto Serif JP",serif}
@@ -260,6 +260,7 @@ body.onhome{padding-bottom:calc(196px + env(safe-area-inset-bottom))}
 
 <section class="view" id="v-handouts"><div class="wrap band">
   <h2 class="sec">配布物・掲示物</h2><p class="sub">新しく届いたものが上に並びます。タップすると中身を見られます</p>
+  <input class="search" id="hq" type="search" placeholder="名前や内容で探す" aria-label="配布物を探す">
   <div class="chips" id="chips" role="group" aria-label="カテゴリー"></div>
   <div class="list" id="handoutList"></div>
 </div></section>
@@ -391,8 +392,9 @@ function renderSermons(){
 }
 function renderHandouts(){
   $("#chips").innerHTML=CATS.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join("");
-  const r=HANDOUTS.filter(h=>cat==="すべて"||h.cat===cat).sort((a,b)=>(expired(a)-expired(b))||b.reg.localeCompare(a.reg));
-  $("#handoutList").innerHTML=r.length?r.map(handCard).join(""):emptyBox("まだありません","");
+  const hq=($("#hq")?$("#hq").value.trim():"");
+  const r=HANDOUTS.filter(h=>(cat==="すべて"||h.cat===cat)&&(!hq||(h.name+(h.from||"")+(h.sum||"")+h.cat).includes(hq))).sort((a,b)=>(expired(a)-expired(b))||b.reg.localeCompare(a.reg));
+  $("#handoutList").innerHTML=r.length?r.map(handCard).join(""):(hq?emptyBox("見つかりませんでした","別のことばで探してみてください"):emptyBox("まだありません",""));
 }
 let csCat="すべて";
 const CSCATS=["すべて","礼拝プログラム","カリキュラム","行事・チラシ","その他"];
@@ -487,6 +489,7 @@ $("#radioBack").addEventListener("click",()=>{location.hash="other"});
 $("#q").addEventListener("input",renderSermons);
 $("#csChips").addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c)return;csCat=c.dataset.c;renderCS()});
 $("#chips").addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c)return;cat=c.dataset.c;renderHandouts()});
+$("#hq").addEventListener("input",renderHandouts);
 const sz=$("#sz");
 const setBig=on=>{document.documentElement.classList.toggle("big",on);sz.setAttribute("aria-pressed",on);sz.textContent=on?"文字をもとに":"文字を大きく";try{localStorage.setItem("big",on?"1":"0")}catch(e){}};
 sz.addEventListener("click",()=>setBig(!document.documentElement.classList.contains("big")));
