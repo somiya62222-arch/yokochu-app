@@ -207,6 +207,10 @@ body.onhome{padding-bottom:calc(196px + env(safe-area-inset-bottom))}
 .tab[aria-current=page]{color:var(--acc)}
 /* 項目チップ（週報・予定表・月報など）：文字を太字に（2026-12-02） */
 .chip{font-weight:700}
+/* 説教ページ：YOKOHAMAプレイズ切替ボタン（2026-12-03） */
+.shead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.shead .sec{margin-bottom:0}
+.vbtn{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--acc);background:transparent;color:var(--acc);font-weight:700;font-size:14px;cursor:pointer}
 .nsroles{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;margin-top:10px;font-size:16px;line-height:1.7}
 .nsroles .rl{font-weight:700;margin-right:.5em}
 .nsroles .rc{grid-column:1/-1}
@@ -253,8 +257,9 @@ body.onhome{padding-bottom:calc(196px + env(safe-area-inset-bottom))}
 <section class="view" id="v-geppo"><div class="wrap band"><h2 class="sec">週報など</h2><div class="chips" role="group" aria-label="種類"><button class="chip seg" data-go="bulletin" aria-pressed="false">週報</button><button class="chip seg" data-go="monthly" aria-pressed="false">予定表</button><button class="chip seg" data-go="geppo" aria-pressed="true">月報</button></div><p class="sub">タップすると月報を見られます</p><div id="geppoList"></div></div></section>
 
 <section class="view" id="v-sermons"><div class="wrap band">
-  <h2 class="sec">説教要約</h2><p class="sub">主日礼拝の説教の要約です</p>
+  <div class="shead"><h2 class="sec" id="sermonHead">説教要約</h2><button class="vbtn" id="venueBtn">YOKOHAMAプレイズ</button></div>
   <input class="search" id="q" type="search" placeholder="題や聖書箇所で探す" aria-label="説教を探す">
+  <p class="sub" id="sermonSub">主日礼拝の説教の要約です</p>
   <div class="list" id="sermonList"></div>
 </div></section>
 
@@ -337,7 +342,7 @@ const ymd=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${Str
 const T=ymd(today);
 let cat="すべて",lastList="home";
 
-const sermonCard=s=>`<a class="item" href="#${s.id}"><div class="meta"><span>${esc(jd(s.date))}</span><span>${esc(s.ref)}</span></div><h3>${esc(s.title)}</h3></a>`;
+const sermonCard=s=>s.venue==="praise"?`<a class="item" href="#${s.id}"><div class="meta"><span>${esc(jd(s.date))}</span><span class="tag">YOKOHAMAプレイズ</span></div><h3>${esc(s.title||s.ref)}</h3></a>`:`<a class="item" href="#${s.id}"><div class="meta"><span>${esc(jd(s.date))}</span><span>${esc(s.ref)}</span></div><h3>${esc(s.title)}</h3></a>`;
 const expired=h=>h.until&&h.until<T;
 const handCard=h=>`<a class="item" ${lk(h)}><div class="meta"><span class="tag${expired(h)?" old":""}">${esc(expired(h)?"終了":h.cat)}</span>${h.date?`<span>${esc(jd(h.date))}</span>`:""}</div><h3>${esc(h.name)}</h3>${h.from?`<div class="meta">${esc(h.from)}</div>`:""}<div class="go">見る ›</div></a>`;
 const emptyBox=(t,m)=>`<div class="empty"><h3>${esc(t)}</h3>${esc(m)}</div>`;
@@ -348,7 +353,7 @@ const mCard=m=>`<a class="item" ${lk(m)}><h3>${m.y}年${m.m}月の予定表</h3>
 const tate=(t,br)=>{let h=esc(String(t??"").replace(/([\d節章])\s*[-－–—~～〜]\s*(?=\d)/g,"$1ー")).replace(/[0-9]{1,3}/g,m=>`<span class="tcy">${m}</span>`);if(br)h=h.replace(/([。！？])(?=\S)/g,"$1<br>");return h};
 function renderHome(){
   const pk=PICKUP.filter(p=>p.img&&!expired(p));$("#pickBand").hidden=!pk.length;const pg=[];pk.forEach(p=>{let x=pg.find(y=>y.k===(p.group||"お知らせ"));if(!x)pg.push(x={k:p.group||"お知らせ",a:[]});x.a.push(p)});$("#pickBand").innerHTML=`${pg.map(x=>`<div class="pickhead"><span class="ptag">PICKUP</span><span class="pt">${esc(x.k)}</span></div>`).join("")}<div class="pickrow"><div class="pickleft">${pg.map(x=>`<div class="pickitems">${x.a.map(p=>`<a class="pitem" ${lk(p)}>${esc(p.name)} <span aria-hidden="true">›</span></a>`).join("")}</div>`).join("")}</div><div class="pickphoto" role="img" aria-label="横浜中央教会のクリスマスイルミネーション"></div></div>`;
-  const s=SERMONS[0];
+  const s=SERMONS.find(x=>x.venue!=="praise")||SERMONS[0];
   const coverLead=s.lead?s.lead.replace(/の説教$/,""):"";
   $("#coverKicker").textContent=`最新の説教　${+s.date.slice(5,7)}月${+s.date.slice(8,10)}日${coverLead?"　"+coverLead:""}`;
   $("#coverTitle").innerHTML=esc(s.title).replace(/([、。])(?=\S)/g,"$1<br>");
@@ -385,10 +390,15 @@ function renderHome(){
   $("#weekList").innerHTML=WEEK.items.length?`<div class="wk">${wrows}${dc>3?`<button class="wkmore" id="wkMore" type="button">今週の予定を全部見る</button>`:""}</div>`:emptyBox("今週の予定は準備中です","週報の報告欄から載せます");
   const wm=$("#wkMore");if(wm)wm.addEventListener("click",()=>{wm.closest(".wk").classList.add("open");wm.remove()});
 }
+let sMode="asa";
 function renderSermons(){
   const q=$("#q").value.trim();
-  const r=SERMONS.filter(s=>!q||(s.title+s.ref+s.body.join("")).includes(q));
-  $("#sermonList").innerHTML=r.length?r.map(sermonCard).join(""):emptyBox("見つかりませんでした","別のことばで探してみてください");
+  $("#sermonHead").textContent=sMode==="praise"?"YOKOHAMAプレイズ":"説教要約";
+  $("#venueBtn").textContent=sMode==="praise"?"朝拝":"YOKOHAMAプレイズ";
+  $("#sermonSub").textContent=q?"説教とYOKOHAMAプレイズの両方から探しています":(sMode==="praise"?"YOKOHAMAプレイズのメッセージの要約です":"主日礼拝の説教の要約です");
+  const hit=s=>!q||(s.title+" "+s.ref+" "+(s.body||[]).join("")).includes(q);
+  const r=SERMONS.filter(s=>hit(s)&&(q?true:(sMode==="praise"?s.venue==="praise":s.venue!=="praise")));
+  $("#sermonList").innerHTML=r.length?r.map(sermonCard).join(""):(q?emptyBox("見つかりませんでした","別のことばで探してみてください"):emptyBox("まだありません",""));
 }
 function renderHandouts(){
   $("#chips").innerHTML=CATS.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join("");
@@ -429,7 +439,7 @@ const paras=a=>a.map(p=>`<p>${esc(p)}</p>`).join("");
 function openRead(id){
   let html="",from="home";
   const s=SERMONS.find(x=>x.id===id);
-  if(s){from="sermons";html=`<div class="meta" style="color:var(--mute);font-size:15px">${esc(jd(s.date))}　${esc(s.by)}</div><h2>${esc(s.title)}</h2><p style="color:var(--acc);font-weight:500;margin-bottom:0">${esc(s.ref)}</p><div class="blinks">${bibleHtml(s.ref)}</div><div style="margin-bottom:1em">${zukaiHtml(s)}</div>${s.verseText?`<div class="vbox">${esc(s.verseText)}<span class="vref">${esc(s.verseRef||"")}</span></div>`:""}${s.lead?`<p style="color:var(--mute)">${esc(s.lead)}</p>`:""}${paras(s.body)}`}
+  if(s){from="sermons";html=`<div class="meta" style="color:var(--mute);font-size:15px">${esc(jd(s.date))}　${esc(s.by)}</div>${s.title?`<h2>${esc(s.title)}</h2><p style="color:var(--acc);font-weight:500;margin-bottom:0">${esc(s.ref)}</p>`:`<h2>${esc(s.ref)}</h2>`}<div class="blinks">${bibleHtml(s.ref)}</div><div style="margin-bottom:1em">${zukaiHtml(s)}</div>${s.verseText?`<div class="vbox">${esc(s.verseText)}<span class="vref">${esc(s.verseRef||"")}</span></div>`:""}${s.lead?`<p style="color:var(--mute)">${esc(s.lead)}</p>`:""}${paras(s.body)}`}
   else{const o=OTHER.find(x=>x.id===id&&x.links);if(!o)return false;from="radio";html=`<h2>${esc(o.name)}</h2><p style="color:var(--mute)">押すと、その日の放送のページが開きます</p><div class="list">${o.links.map(l=>`<a class="item" href="${esc(l.url)}" target="_blank" rel="noopener">${l.date?`<div class="meta"><span>${esc(jd(l.date))}</span></div>`:""}<h3>${esc(l.title)}</h3><div class="go">ひらく ›</div></a>`).join("")}</div>`}
   lastList=from;$("#readBody").innerHTML=html;show("read",from==="radio"?"other":from);return true;
 }
@@ -487,6 +497,7 @@ document.querySelectorAll(".seg").forEach(b=>b.addEventListener("click",()=>{loc
 $("#back").addEventListener("click",()=>{location.hash=lastList});
 $("#radioBack").addEventListener("click",()=>{location.hash="other"});
 $("#q").addEventListener("input",renderSermons);
+$("#venueBtn").addEventListener("click",()=>{sMode=sMode==="praise"?"asa":"praise";renderSermons()});
 $("#csChips").addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c)return;csCat=c.dataset.c;renderCS()});
 $("#chips").addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c)return;cat=c.dataset.c;renderHandouts()});
 $("#hq").addEventListener("input",renderHandouts);
