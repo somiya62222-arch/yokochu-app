@@ -214,6 +214,26 @@ body.onhome{padding-bottom:calc(196px + env(safe-area-inset-bottom))}
 .nsroles{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;margin-top:10px;font-size:16px;line-height:1.7}
 .nsroles .rl{font-weight:700;margin-right:.5em}
 .nsroles .rc{grid-column:1/-1}
+/* 管理者用（2026-12-04） */
+.admHidden{display:none}
+.admLab{display:block;font-size:14px;margin:14px 0 4px;color:var(--ink)}
+#v-admin input[type=text],#v-admin input[type=password],#v-admin input[type=date]{width:100%;font-size:17px;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-family:inherit}
+#v-admin input[type=file]{font-size:15px;margin-top:6px;color:var(--ink)}
+.admBtn{display:block;width:100%;font-family:inherit;font-size:16px;border-radius:9px;border:1px solid var(--acc);background:var(--acc);color:#fff;padding:12px 18px;cursor:pointer;margin-top:14px}
+.admBtn.sub2{background:var(--card);color:var(--acc)}
+.admBtn.danger{background:var(--card);color:var(--red);border-color:var(--red)}
+.admBtn:disabled{opacity:.5}
+.admErr{color:var(--red);font-size:14.5px;margin-top:10px;white-space:pre-wrap}
+.admH{font-size:16.5px;margin:22px 0 6px;color:var(--acc)}
+.admItem{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:var(--card)}
+.admItem h4{margin:0 0 4px;font-size:16.5px}
+.admBadge{display:inline-block;font-size:12px;border:1px solid var(--gold);color:var(--gold);border-radius:20px;padding:1px 9px;margin-left:6px;vertical-align:2px}
+.admBadge.end{border-color:var(--mute);color:var(--mute)}
+.admRow{display:flex;gap:8px}
+.admRow .admBtn{margin-top:10px}
+.admThumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.admThumbs img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+#admLog{font-size:14px;line-height:1.8;white-space:pre-wrap;margin-top:10px}
 </style>
 </head>
 <body>
@@ -289,6 +309,7 @@ body.onhome{padding-bottom:calc(196px + env(safe-area-inset-bottom))}
     <a class="bnr" href="https://rcj-net.org" target="_blank" rel="noopener"><span class="bt" style="word-break:keep-all">日本キリスト改革派教会<wbr>ホームページ</span><span class="bs">rcj-net.org</span><span class="ba" aria-hidden="true">›</span></a>
   </div>
   <div class="list"><a class="item" href="#radio"><h3>大宮牧師　ラジオ</h3><div class="meta"><span>あさのことば・ガチコミ</span></div><div class="go">ひらく ›</div></a></div>
+  <div class="list"><a class="item" href="#admin"><h3>管理者用</h3><div class="meta"><span>PICKUPの管理</span></div><div class="go">ひらく ›</div></a></div>
 </div></section>
 
 <section class="view" id="v-radio"><div class="wrap band">
@@ -296,6 +317,43 @@ body.onhome{padding-bottom:calc(196px + env(safe-area-inset-bottom))}
   <h2 class="sec">大宮牧師　ラジオ</h2>
   <div class="chips" role="group" aria-label="番組" id="otherChips"></div>
   <div id="otherList"></div>
+</div></section>
+
+<section class="view" id="v-admin"><div class="wrap band">
+  <button class="back" id="admBack">‹ その他へ戻る</button>
+  <h2 class="sec">管理者用（PICKUPの管理）</h2>
+  <div id="admGate">
+    <p class="sub">管理者パスワード（数字4桁）を入れてください</p>
+    <input type="password" id="admPin" inputmode="numeric" autocomplete="off" placeholder="数字4桁">
+    <button class="admBtn" id="admPinBtn">開く</button>
+    <div class="admErr" id="admPinErr"></div>
+  </div>
+  <div id="admMain" class="admHidden">
+    <label class="admLab">GitHubトークン</label>
+    <input type="password" id="admToken" autocomplete="off" placeholder="github_pat_ で始まる文字列">
+    <p class="sub">トークンは画面を閉じると消えます。アプリに反映するときに必要です。</p>
+    <h3 class="admH">いま載っているPICKUP</h3>
+    <div id="admList"></div>
+    <p class="sub">掲載期限を過ぎたものは、ホーム画面からは消えて、「その他」の中の「過去のPICKUP」に自動で移ります。完全に消したいときは「削除」を押してください。</p>
+    <h3 class="admH">新しく載せる</h3>
+    <label class="admLab">グループ名（同じ行事のものをまとめます）</label>
+    <input type="text" id="admGroup" list="admGroupList" placeholder="例：クリスマスポスター・チラシ">
+    <datalist id="admGroupList"></datalist>
+    <label class="admLab">名前</label>
+    <input type="text" id="admName" placeholder="例：クリスマスポスター">
+    <label class="admLab">掲載期限（この日までホーム画面に出ます）</label>
+    <input type="date" id="admUntil">
+    <label class="admLab">画像（写真・画像ファイル、またはPDF。複数ページも選べます）</label>
+    <input type="file" id="admFiles" accept="image/*,.pdf" multiple>
+    <div class="admThumbs" id="admThumbs"></div>
+    <button class="admBtn sub2" id="admAddBtn">一覧に加える</button>
+    <div class="admErr" id="admAddErr"></div>
+    <h3 class="admH">アプリに反映する</h3>
+    <p class="sub">上の変更（追加・変更・削除）は、ここを押すまで確定しません。反映には1分ほどかかることがあります。</p>
+    <button class="admBtn" id="admPubBtn">アプリに反映する</button>
+    <div id="admLog"></div>
+    <div class="admErr" id="admPubErr"></div>
+  </div>
 </div></section>
 
 <section class="view" id="v-read"><div class="wrap band"><button class="back" id="back">‹ 一覧へ戻る</button><article class="read" id="readBody"></article></div></section>
@@ -310,9 +368,10 @@ body.onhome{padding-bottom:calc(196px + env(safe-area-inset-bottom))}
   <button class="tab" data-v="other"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg>その他</button>
 </nav>
 
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 {
-let KEY=null,PICKUP=[],CS=[],GEPPO=[],SHIRYO=[],OTHER=[],BULLETINS,MONTHLIES,WEEK,SERMONS,HANDOUTS;
+let KEY=null,RAWD=null,PICKUP=[],CS=[],GEPPO=[],SHIRYO=[],OTHER=[],BULLETINS,MONTHLIES,WEEK,SERMONS,HANDOUTS;
 const ENC="__ENC__";
 const BOOKS=[["創世記","GEN"],["出エジプト記","EXO"],["レビ記","LEV"],["民数記","NUM"],["申命記","DEU"],["ヨシュア記","JOS"],["士師記","JDG"],["ルツ記","RUT"],["サムエル記上","1SA"],["サムエル記下","2SA"],["列王記上","1KI"],["列王記下","2KI"],["歴代誌上","1CH"],["歴代誌下","2CH"],["エズラ記","EZR"],["ネヘミヤ記","NEH"],["エステル記","EST"],["ヨブ記","JOB"],["詩編","PSA"],["詩篇","PSA"],["箴言","PRO"],["コヘレトの言葉","ECC"],["雅歌","SNG"],["イザヤ書","ISA"],["エレミヤ書","JER"],["哀歌","LAM"],["エゼキエル書","EZK"],["ダニエル書","DAN"],["ホセア書","HOS"],["ヨエル書","JOL"],["アモス書","AMO"],["オバデヤ書","OBA"],["ヨナ書","JON"],["ミカ書","MIC"],["ナホム書","NAM"],["ハバクク書","HAB"],["ゼファニヤ書","ZEP"],["ハガイ書","HAG"],["ゼカリヤ書","ZEC"],["マラキ書","MAL"],["マタイによる福音書","MAT"],["マルコによる福音書","MRK"],["ルカによる福音書","LUK"],["ヨハネによる福音書","JHN"],["使徒言行録","ACT"],["ローマの信徒への手紙","ROM"],["コリントの信徒への手紙一","1CO"],["コリントの信徒への手紙二","2CO"],["ガラテヤの信徒への手紙","GAL"],["エフェソの信徒への手紙","EPH"],["フィリピの信徒への手紙","PHP"],["コロサイの信徒への手紙","COL"],["テサロニケの信徒への手紙一","1TH"],["テサロニケの信徒への手紙二","2TH"],["テモテへの手紙一","1TI"],["テモテへの手紙二","2TI"],["テトスへの手紙","TIT"],["フィレモンへの手紙","PHM"],["ヘブライ人への手紙","HEB"],["ヘブライ書","HEB"],["ヤコブの手紙","JAS"],["ペトロの手紙一","1PE"],["ペトロの手紙二","2PE"],["ヨハネの手紙一","1JN"],["ヨハネの手紙二","2JN"],["ヨハネの手紙三","3JN"],["ユダの手紙","JUD"],["ヨハネの黙示録","REV"],["マタイ福音書","MAT"],["マルコ福音書","MRK"],["ルカ福音書","LUK"],["ヨハネ福音書","JHN"],["使徒","ACT"],["ローマ書","ROM"],["黙示録","REV"]].sort((a,b)=>b[0].length-a[0].length);
 const bibleLinks=ref=>{
@@ -489,6 +548,7 @@ function route(){
   const h=location.hash.slice(1)||"home";
   if(["home","bulletin","monthly","geppo","sermons","handouts","cs","shiryo","other"].includes(h)){show(h);return}
   if(h==="radio"){show("radio","other");return}
+  if(h==="admin"){show("admin","other");if(RAWD)admRender();return}
   if(h.startsWith("doc-")){openDoc(h.slice(4));return}
   if(!openRead(h))show("home");
 }
@@ -509,17 +569,151 @@ try{if(localStorage.getItem("big")==="1")setBig(true)}catch(e){}
 function bootRoute(){
   const h=location.hash.slice(1);
   if(h.startsWith("doc-")){openDoc(h.slice(4));return}
-  if(h&&!["home","bulletin","monthly","geppo","sermons","handouts","cs","shiryo","other","radio",""].includes(h)){if(openRead(h))return}
+  if(h&&!["home","bulletin","monthly","geppo","sermons","handouts","cs","shiryo","other","radio","admin",""].includes(h)){if(openRead(h))return}
   try{history.replaceState(null,"","#home")}catch(_){}
   show("home");
 }
+/* ---------- 管理者用（PICKUP管理, 2026-12-04） ---------- */
+const ADM_PIN_HASH="b281bc2c616cb3c3a097215fdc9397ae87e6e06b156cc34e656be7a1a9ce8839";
+const ADM_REPO="somiya62222-arch/yokochu-app";
+const admImgs={},admDels=[];
+let ADMKEY=null,admIndexHtml="";
+const admB64=u8=>{let s="";for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
+async function admKey(){if(ADMKEY)return ADMKEY;const r=await crypto.subtle.exportKey("raw",KEY);ADMKEY=await crypto.subtle.importKey("raw",r,{name:"AES-GCM"},false,["encrypt","decrypt"]);return ADMKEY}
+async function admEncBytes(bytes){const k=await admKey();const iv2=crypto.getRandomValues(new Uint8Array(12));const ct2=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:iv2},k,bytes));return{iv:iv2,ct:ct2}}
+async function admCheckPin(v){const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v));return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")===ADM_PIN_HASH}
+function admToday(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function admDirty(){$("#admLog").innerHTML='<span style="color:var(--acc);font-weight:700">変更があります。「アプリに反映する」を押してください。</span>'}
+function admRender(){
+  const t=admToday(),L=RAWD.PICKUP||[];
+  $("#admList").innerHTML=L.length?L.map((p,i)=>{const end=p.until&&p.until<t;
+    return `<div class="admItem" data-i="${i}"><h4>${esc(p.name)}<span class="admBadge ${end?"end":""}">${end?"終了（その他に表示中）":"掲載中"}</span></h4>
+    <div class="sub" style="margin:0">グループ：${esc(p.group||"お知らせ")}　期限：${esc(p.until||"なし")}</div>
+    <div class="admEdit admHidden">
+      <label class="admLab">グループ名</label><input type="text" class="aGroup" value="${esc(p.group||"")}">
+      <label class="admLab">名前</label><input type="text" class="aName" value="${esc(p.name||"")}">
+      <label class="admLab">掲載期限</label><input type="date" class="aUntil" value="${esc(p.until||"")}">
+      <label class="admLab">画像を差し替える場合だけ選んでください</label><input type="file" class="aFiles" accept="image/*,.pdf" multiple>
+    </div>
+    <div class="admRow"><button class="admBtn sub2 aEdit">変更</button><button class="admBtn danger aDel">削除</button></div></div>`}).join(""):'<p class="sub">まだ何も載っていません。</p>';
+  $("#admGroupList").innerHTML=[...new Set(L.map(p=>p.group).filter(Boolean))].map(g=>`<option value="${esc(g)}">`).join("");
+  document.querySelectorAll("#admList .admItem").forEach(el=>{
+    const i=+el.dataset.i;
+    el.querySelector(".aEdit").addEventListener("click",async()=>{
+      const area=el.querySelector(".admEdit");
+      if(area.classList.contains("admHidden")){area.classList.remove("admHidden");el.querySelector(".aEdit").textContent="この内容で確定";return}
+      const p=RAWD.PICKUP[i];
+      p.group=el.querySelector(".aGroup").value.trim();p.name=el.querySelector(".aName").value.trim();p.until=el.querySelector(".aUntil").value;
+      const fs=el.querySelector(".aFiles").files;
+      if(fs.length){try{admImgs[p.img]=await admFilesToJpegs(fs)}catch(e){$("#admPubErr").textContent=e.message||String(e);return}}
+      admRender();admDirty();
+    });
+    el.querySelector(".aDel").addEventListener("click",()=>{
+      const p=RAWD.PICKUP[i];
+      if(!confirm("「"+p.name+"」を削除しますか？アプリの「その他」からも消えます。"))return;
+      RAWD.PICKUP.splice(i,1);admDels.push(p.img);delete admImgs[p.img];admRender();admDirty();
+    });
+  });
+}
+async function admFileToJpegs(file){
+  if(file.type==="application/pdf"||/\.pdf$/i.test(file.name)){
+    if(!window.pdfjsLib)throw new Error("PDFの読み込みに失敗しました。画像ファイルでお試しください。");
+    pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+    const out=[];
+    for(let n=1;n<=pdf.numPages;n++){
+      const page=await pdf.getPage(n);const v1=page.getViewport({scale:1});const vp=page.getViewport({scale:1600/v1.width});
+      const c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;
+      await page.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
+      out.push(c.toDataURL("image/jpeg",0.85).split(",")[1]);
+    }
+    return out;
+  }
+  const bmp=await createImageBitmap(file);const sc=Math.min(1,1600/bmp.width);
+  const c=document.createElement("canvas");c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
+  c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  return[c.toDataURL("image/jpeg",0.85).split(",")[1]];
+}
+async function admFilesToJpegs(files){const out=[];for(const f of files)out.push(...await admFileToJpegs(f));return out}
+const ADM_API="https://api.github.com/repos/"+ADM_REPO+"/contents/";
+async function admGh(path,method,body,token){
+  const r=await fetch(ADM_API+path,{method,headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+  if(!r.ok)throw new Error("GitHubでエラーが出ました（"+r.status+"）。トークンが合っているか確認してください。");
+  return r.status===204?null:r.json();
+}
+async function admGhSha(path,token){try{const j=await admGh(path+"?ref=main","GET",null,token);return j.sha}catch(e){return null}}
+async function admGhPut(path,text,msg,token){const sha=await admGhSha(path,token);const body={message:msg,content:admB64(new TextEncoder().encode(text))};if(sha)body.sha=sha;return admGh(path,"PUT",body,token)}
+async function admGhDel(path,msg,token){const sha=await admGhSha(path,token);if(!sha)return;return admGh(path,"DELETE",{message:msg,sha},token)}
+$("#admBack").addEventListener("click",()=>{location.hash="other"});
+$("#admPinBtn").addEventListener("click",async()=>{
+  $("#admPinErr").textContent="";
+  if(await admCheckPin($("#admPin").value.trim())){
+    try{sessionStorage.setItem("adm_gate","1")}catch(e){}
+    $("#admGate").classList.add("admHidden");$("#admMain").classList.remove("admHidden");
+    try{$("#admToken").value=sessionStorage.getItem("adm_t")||""}catch(e){}
+    admRender();
+  }else $("#admPinErr").textContent="パスワードが違います。";
+});
+try{if(sessionStorage.getItem("adm_gate")==="1"){$("#admGate").classList.add("admHidden");$("#admMain").classList.remove("admHidden");$("#admToken").value=sessionStorage.getItem("adm_t")||""}}catch(e){}
+$("#admFiles").addEventListener("change",async()=>{
+  const th=$("#admThumbs");th.innerHTML="";$("#admAddErr").textContent="";
+  try{const j=await admFilesToJpegs($("#admFiles").files);th.innerHTML=j.map(b=>`<img src="data:image/jpeg;base64,${b}">`).join("")}catch(e){$("#admAddErr").textContent=e.message||String(e)}
+});
+$("#admAddBtn").addEventListener("click",async()=>{
+  $("#admAddErr").textContent="";
+  const name=$("#admName").value.trim(),group=$("#admGroup").value.trim(),until=$("#admUntil").value,files=$("#admFiles").files;
+  if(!name){$("#admAddErr").textContent="名前を入れてください。";return}
+  if(!files.length){$("#admAddErr").textContent="画像を選んでください。";return}
+  $("#admAddBtn").disabled=true;
+  try{
+    const id="x"+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);
+    admImgs[id]=await admFilesToJpegs(files);
+    if(!Array.isArray(RAWD.PICKUP))RAWD.PICKUP=[];
+    RAWD.PICKUP.unshift({id,group:group||"お知らせ",name,img:id,until});
+    $("#admName").value="";$("#admFiles").value="";$("#admThumbs").innerHTML="";
+    admRender();admDirty();
+  }catch(e){$("#admAddErr").textContent=e.message||String(e)}
+  finally{$("#admAddBtn").disabled=false}
+});
+$("#admPubBtn").addEventListener("click",async()=>{
+  $("#admPubErr").textContent="";const log=$("#admLog");log.textContent="反映しています…";
+  const token=$("#admToken").value.trim();
+  if(!token){$("#admPubErr").textContent="GitHubトークンを入れてください。";log.textContent="";return}
+  try{sessionStorage.setItem("adm_t",token)}catch(e){}
+  $("#admPubBtn").disabled=true;
+  try{
+    for(const id of Object.keys(admImgs)){
+      log.textContent="画像を送っています…";
+      const r=await admEncBytes(new TextEncoder().encode(JSON.stringify(admImgs[id])));
+      await admGhPut("files/"+id+".json",JSON.stringify({iv:admB64(r.iv),ct:admB64(r.ct)}),"admin: pickup image "+id,token);
+      delete admImgs[id];
+    }
+    for(const id of admDels.splice(0)){
+      log.textContent="画像を消しています…";
+      await admGhDel("files/"+id+".json","admin: pickup delete "+id,token);
+    }
+    log.textContent="アプリのデータを更新しています…";
+    const fr=await fetch("index.html?x="+Date.now());
+    if(!fr.ok)throw new Error("アプリのデータを取れませんでした。");
+    admIndexHtml=await fr.text();
+    const r=await admEncBytes(new TextEncoder().encode(JSON.stringify(RAWD)));
+    const all=new Uint8Array(16+12+r.ct.length);all.set(salt,0);all.set(r.iv,16);all.set(r.ct,28);
+    const newHtml=admIndexHtml.replace(/const ENC="[^"]+"/,'const ENC="'+admB64(all)+'"');
+    if(newHtml===admIndexHtml)throw new Error("データの差し替えに失敗しました。");
+    await admGhPut("index.html",newHtml,"admin: pickup update",token);
+    PICKUP=RAWD.PICKUP;renderHome();renderOther();
+    log.innerHTML='<span style="color:var(--acc);font-weight:700">反映しました。</span> アプリに表示されるまで1分ほどかかることがあります。';
+  }catch(e){
+    $("#admPubErr").textContent="反映できませんでした。\n"+(e.message||e)+"\nもう一度「アプリに反映する」を押してみてください。";
+  }finally{$("#admPubBtn").disabled=false}
+});
 window.addEventListener("hashchange",route);
 const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const raw=b64(ENC),salt=raw.slice(0,16),iv=raw.slice(16,28),ct=raw.slice(28);
 const KEYNAME="ycc-key";
 async function derive(pw){const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:600000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},true,["decrypt"])}
 async function tryKey(key){const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv},key,ct);return JSON.parse(new TextDecoder().decode(pt))}
-function boot(d,key){KEY=key;PICKUP=d.PICKUP||[];CS=d.CS||[];GEPPO=d.GEPPO||[];SHIRYO=d.SHIRYO||[];OTHER=d.OTHER||[];({BULLETINS,MONTHLIES,WEEK,SERMONS,HANDOUTS}=d);renderHome();renderSermons();renderHandouts();renderDocs();renderCS();renderShiryo();document.body.classList.add("open");bootRoute()}
+function boot(d,key){KEY=key;RAWD=d;PICKUP=d.PICKUP||[];CS=d.CS||[];GEPPO=d.GEPPO||[];SHIRYO=d.SHIRYO||[];OTHER=d.OTHER||[];({BULLETINS,MONTHLIES,WEEK,SERMONS,HANDOUTS}=d);renderHome();renderSermons();renderHandouts();renderDocs();renderCS();renderShiryo();document.body.classList.add("open");bootRoute()}
 $("#lockForm").addEventListener("submit",async e=>{
   e.preventDefault();const pw=$("#pw").value.trim();if(!pw)return;
   const btn=$("#pwBtn");btn.disabled=true;btn.textContent="確認しています";$("#pwMsg").textContent="";
