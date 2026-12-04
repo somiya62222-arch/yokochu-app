@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>教会員アプリ 管理者ページ</title>
+<style>
+:root{--acc:#367988;--acc2:#529fb0;--gold:#8a6d00;--ink:#26324a;--mute:#6b7280;--bg:#f7f3ea;--card:#fffdf7;--line:#d8d2c2;--err:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Mincho ProN","Yu Mincho",serif;padding:16px 14px 48px}
+.wrap{max-width:640px;margin:0 auto}
+h1{font-size:21px;margin:8px 0 2px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px}
+.card h2{font-size:17px;margin:0 0 10px;color:var(--acc)}
+label{display:block;font-size:14px;margin:12px 0 4px}
+input[type=text],input[type=password],input[type=date]{width:100%;font-size:17px;padding:11px;border:1px solid var(--line);border-radius:8px;background:#fff;font-family:inherit}
+input[type=file]{font-size:15px;margin-top:6px}
+button{font-family:inherit;font-size:16px;border-radius:9px;border:1px solid var(--acc);background:var(--acc);color:#fff;padding:12px 18px;cursor:pointer;width:100%;margin-top:14px}
+button.sub2{background:#fff;color:var(--acc)}
+button.danger{background:#fff;color:var(--err);border-color:var(--err)}
+button:disabled{opacity:.5}
+.note{font-size:13.5px;color:var(--mute);line-height:1.7}
+.err{color:var(--err);font-size:14.5px;margin-top:10px;white-space:pre-wrap}
+.ok{color:var(--acc);font-weight:700}
+#log{font-size:14px;line-height:1.8;white-space:pre-wrap}
+.item{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:#fff}
+.item h3{margin:0 0 4px;font-size:16.5px}
+.badge{display:inline-block;font-size:12px;border:1px solid var(--gold);color:var(--gold);border-radius:20px;padding:1px 9px;margin-left:6px;vertical-align:2px}
+.badge.end{border-color:var(--mute);color:var(--mute)}
+.item .row{display:flex;gap:8px}
+.item .row button{margin-top:10px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumbs img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.hidden{display:none}
+.step{font-size:13px;color:var(--gold);font-weight:700;letter-spacing:.08em}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>教会員アプリ 管理者ページ</h1>
+<p class="sub">ホーム画面の「PICKUP」（ポスター・チラシなど）を載せたり、直したりするためのページです。</p>
+
+<div class="card" id="gateCard">
+<div class="step">手順 1</div>
+<h2>管理者パスワード</h2>
+<label>管理者パスワード（数字4桁）</label>
+<input type="password" id="pin" inputmode="numeric" autocomplete="off" placeholder="数字4桁">
+<button id="pinBtn">開く</button>
+<div class="err" id="pinErr"></div>
+</div>
+
+<div class="card hidden" id="credCard">
+<div class="step">手順 2</div>
+<h2>アプリのデータの読み込み</h2>
+<p class="note">アプリのパスワードと、あなたのGitHubトークンを入れてください。どちらもこのページには保存されません（画面を閉じると消えます）。</p>
+<label>アプリのパスワード（教会員アプリを開くときのもの）</label>
+<input type="password" id="appPw" autocomplete="off">
+<label>GitHubトークン</label>
+<input type="password" id="ghToken" autocomplete="off" placeholder="github_pat_ で始まる文字列">
+<button id="loadBtn">データを読み込む</button>
+<div class="err" id="loadErr"></div>
+</div>
+
+<div class="hidden" id="mainArea">
+<div class="card">
+<div class="step">手順 3</div>
+<h2>いま載っているPICKUP</h2>
+<div id="pickList"></div>
+<p class="note">掲載期限を過ぎたものは、ホーム画面からは消えて、アプリの「その他」の中の「過去のPICKUP」に自動で移ります。完全に消したいときは「削除」を押してください。</p>
+</div>
+
+<div class="card">
+<h2>新しく載せる</h2>
+<label>グループ名（同じ行事のものをまとめます）</label>
+<input type="text" id="newGroup" list="groupList" placeholder="例：クリスマスポスター・チラシ">
+<datalist id="groupList"></datalist>
+<label>名前</label>
+<input type="text" id="newName" placeholder="例：クリスマスポスター">
+<label>掲載期限（この日までホーム画面に出ます）</label>
+<input type="date" id="newUntil">
+<label>画像（写真・画像ファイル、またはPDF。複数ページも選べます）</label>
+<input type="file" id="newFiles" accept="image/*,.pdf" multiple>
+<div class="thumbs" id="newThumbs"></div>
+<button id="addBtn" class="sub2">一覧に加える</button>
+<div class="err" id="addErr"></div>
+</div>
+
+<div class="card">
+<h2>アプリに反映する</h2>
+<p class="note">上の変更（追加・変更・削除）は、ここを押すまでアプリには出ません。反映には1分ほどかかることがあります。</p>
+<button id="pubBtn">アプリに反映する</button>
+<div id="log"></div>
+<div class="err" id="pubErr"></div>
+</div>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const PIN_HASH="b281bc2c616cb3c3a097215fdc9397ae87e6e06b156cc34e656be7a1a9ce8839";
+const REPO="somiya62222-arch/yokochu-app";
+let APP_PW="",TOKEN="",DATA=null,SALT=null,KEY=null,INDEX_HTML="";
+const pendingImgs={};   // imgId -> [base64 jpeg, ...]（アップロード待ち）
+const pendingDels=[];   // imgId（削除待ち）
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64enc=u8=>{let s="";for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
+const b64dec=s=>{const b=atob(s);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- 手順1：管理者パスワード ---------- */
+async function checkPin(v){
+  const h=await crypto.subtle.digest("SHA-256",enc.encode(v));
+  return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")===PIN_HASH;
+}
+$("#pinBtn").addEventListener("click",async()=>{
+  $("#pinErr").textContent="";
+  if(await checkPin($("#pin").value.trim())){
+    sessionStorage.setItem("adm_gate","1");
+    $("#gateCard").classList.add("hidden");$("#credCard").classList.remove("hidden");
+    $("#appPw").value=sessionStorage.getItem("adm_p")||"";
+    $("#ghToken").value=sessionStorage.getItem("adm_t")||"";
+  }else $("#pinErr").textContent="パスワードが違います。";
+});
+if(sessionStorage.getItem("adm_gate")==="1"){
+  $("#gateCard").classList.add("hidden");$("#credCard").classList.remove("hidden");
+  $("#appPw").value=sessionStorage.getItem("adm_p")||"";
+  $("#ghToken").value=sessionStorage.getItem("adm_t")||"";
+}
+
+/* ---------- 暗号（アプリと同じ方式） ---------- */
+async function deriveKey(pw,salt){
+  const base=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:600000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function decryptData(b64){
+  const raw=b64dec(b64);SALT=raw.slice(0,16);
+  const iv=raw.slice(16,28),ct=raw.slice(28);
+  KEY=await deriveKey(APP_PW,SALT);
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv},KEY,ct);
+  return JSON.parse(dec.decode(pt));
+}
+async function encryptBytes(bytes){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},KEY,bytes));
+  return{iv,ct};
+}
+async function encryptData(){
+  const{iv,ct}=await encryptBytes(enc.encode(JSON.stringify(DATA)));
+  const all=new Uint8Array(16+12+ct.length);all.set(SALT,0);all.set(iv,16);all.set(ct,28);
+  return b64enc(all);
+}
+async function encryptFile(jpegs){
+  const{iv,ct}=await encryptBytes(enc.encode(JSON.stringify(jpegs)));
+  return JSON.stringify({iv:b64enc(iv),ct:b64enc(ct)});
+}
+
+/* ---------- 手順2：読み込み ---------- */
+$("#loadBtn").addEventListener("click",async()=>{
+  $("#loadErr").textContent="";$("#loadBtn").disabled=true;$("#loadBtn").textContent="読み込んでいます…";
+  try{
+    APP_PW=$("#appPw").value;TOKEN=$("#ghToken").value.trim();
+    if(!APP_PW||!TOKEN)throw new Error("アプリのパスワードとGitHubトークンの両方を入れてください。");
+    const r=await fetch("index.html?x="+Date.now());
+    if(!r.ok)throw new Error("アプリのデータを取れませんでした。");
+    INDEX_HTML=await r.text();
+    const m=INDEX_HTML.match(/const ENC="([^"]+)"/);
+    if(!m)throw new Error("アプリのデータが見つかりませんでした。");
+    DATA=await decryptData(m[1]);
+    if(!Array.isArray(DATA.PICKUP))DATA.PICKUP=[];
+    sessionStorage.setItem("adm_p",APP_PW);sessionStorage.setItem("adm_t",TOKEN);
+    $("#credCard").classList.add("hidden");$("#mainArea").classList.remove("hidden");
+    renderList();
+  }catch(e){
+    $("#loadErr").textContent="読み込めませんでした。アプリのパスワードが合っているか確認してください。\n"+(e.message||e);
+  }finally{$("#loadBtn").disabled=false;$("#loadBtn").textContent="データを読み込む"}
+});
+
+/* ---------- 一覧 ---------- */
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function renderList(){
+  const t=todayStr();
+  $("#pickList").innerHTML=DATA.PICKUP.length?DATA.PICKUP.map((p,i)=>{
+    const end=p.until&&p.until<t;
+    return `<div class="item" data-i="${i}">
+      <h3>${esc(p.name)}<span class="badge ${end?"end":""}">${end?"終了（その他に表示中）":"掲載中"}</span></h3>
+      <div class="note">グループ：${esc(p.group||"お知らせ")}　期限：${esc(p.until||"なし")}</div>
+      <div class="editArea hidden">
+        <label>グループ名</label><input type="text" class="fGroup" value="${esc(p.group||"")}">
+        <label>名前</label><input type="text" class="fName" value="${esc(p.name||"")}">
+        <label>掲載期限</label><input type="date" class="fUntil" value="${esc(p.until||"")}">
+        <label>画像を差し替える場合だけ選んでください</label><input type="file" class="fFiles" accept="image/*,.pdf" multiple>
+        <div class="thumbs fThumbs"></div>
+      </div>
+      <div class="row">
+        <button class="sub2 editBtn">変更</button>
+        <button class="danger delBtn">削除</button>
+      </div>
+    </div>`}).join(""):'<p class="note">まだ何も載っていません。</p>';
+  $("#groupList").innerHTML=[...new Set(DATA.PICKUP.map(p=>p.group).filter(Boolean))].map(g=>`<option value="${esc(g)}">`).join("");
+  document.querySelectorAll("#pickList .item").forEach(el=>{
+    const i=+el.dataset.i;
+    el.querySelector(".editBtn").addEventListener("click",async()=>{
+      const area=el.querySelector(".editArea");
+      if(area.classList.contains("hidden")){area.classList.remove("hidden");el.querySelector(".editBtn").textContent="この内容で確定";return}
+      const p=DATA.PICKUP[i];
+      p.group=el.querySelector(".fGroup").value.trim();p.name=el.querySelector(".fName").value.trim();p.until=el.querySelector(".fUntil").value;
+      const files=el.querySelector(".fFiles").files;
+      if(files.length){pendingImgs[p.img]=await filesToJpegs(files)}
+      area.classList.add("hidden");renderList();markDirty();
+    });
+    el.querySelector(".delBtn").addEventListener("click",()=>{
+      const p=DATA.PICKUP[i];
+      if(!confirm("「"+p.name+"」を削除しますか？アプリの「その他」からも消えます。"))return;
+      DATA.PICKUP.splice(i,1);pendingDels.push(p.img);delete pendingImgs[p.img];renderList();markDirty();
+    });
+  });
+}
+function markDirty(){$("#log").innerHTML='<span class="ok">変更があります。「アプリに反映する」を押してください。</span>'}
+
+/* ---------- 画像・PDFの変換 ---------- */
+async function fileToJpegs(file){
+  if(file.type==="application/pdf"||/\.pdf$/i.test(file.name)){
+    if(!window.pdfjsLib)throw new Error("PDFの読み込みに失敗しました。画像ファイルでお試しください。");
+    pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const buf=await file.arrayBuffer();
+    const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+    const out=[];
+    for(let n=1;n<=pdf.numPages;n++){
+      const page=await pdf.getPage(n);
+      const v1=page.getViewport({scale:1});
+      const vp=page.getViewport({scale:1600/v1.width});
+      const c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;
+      await page.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
+      out.push(c.toDataURL("image/jpeg",0.85).split(",")[1]);
+    }
+    return out;
+  }
+  const bmp=await createImageBitmap(file);
+  const sc=Math.min(1,1600/bmp.width);
+  const c=document.createElement("canvas");c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
+  c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  return[c.toDataURL("image/jpeg",0.85).split(",")[1]];
+}
+async function filesToJpegs(files){
+  const out=[];
+  for(const f of files)out.push(...await fileToJpegs(f));
+  return out;
+}
+$("#newFiles").addEventListener("change",async()=>{
+  const th=$("#newThumbs");th.innerHTML="";
+  try{const j=await filesToJpegs($("#newFiles").files);
+    th.innerHTML=j.map(b=>`<img src="data:image/jpeg;base64,${b}">`).join("");
+  }catch(e){$("#addErr").textContent=e.message||String(e)}
+});
+
+/* ---------- 追加 ---------- */
+$("#addBtn").addEventListener("click",async()=>{
+  $("#addErr").textContent="";
+  const name=$("#newName").value.trim(),group=$("#newGroup").value.trim(),until=$("#newUntil").value;
+  const files=$("#newFiles").files;
+  if(!name){$("#addErr").textContent="名前を入れてください。";return}
+  if(!files.length){$("#addErr").textContent="画像を選んでください。";return}
+  $("#addBtn").disabled=true;
+  try{
+    const id="x"+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);
+    pendingImgs[id]=await filesToJpegs(files);
+    DATA.PICKUP.unshift({id,group:group||"お知らせ",name,img:id,until});
+    $("#newName").value="";$("#newFiles").value="";$("#newThumbs").innerHTML="";
+    renderList();markDirty();
+  }catch(e){$("#addErr").textContent=e.message||String(e)}
+  finally{$("#addBtn").disabled=false}
+});
+
+/* ---------- GitHubへの反映 ---------- */
+const API="https://api.github.com/repos/"+REPO+"/contents/";
+async function gh(path,method,body){
+  const r=await fetch(API+path,{method,headers:{Authorization:"Bearer "+TOKEN,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+  if(!r.ok)throw new Error("GitHubでエラーが出ました（"+r.status+"）。トークンが合っているか確認してください。");
+  return r.status===204?null:r.json();
+}
+async function ghSha(path){try{const j=await gh(path+"?ref=main","GET");return j.sha}catch(e){return null}}
+async function ghPut(path,text,msg){
+  const sha=await ghSha(path);
+  const body={message:msg,content:b64enc(enc.encode(text))};
+  if(sha)body.sha=sha;
+  return gh(path,"PUT",body);
+}
+async function ghDel(path,msg){
+  const sha=await ghSha(path);if(!sha)return;
+  return gh(path,"DELETE",{message:msg,sha});
+}
+$("#pubBtn").addEventListener("click",async()=>{
+  $("#pubErr").textContent="";const log=$("#log");log.textContent="反映しています…";
+  $("#pubBtn").disabled=true;
+  try{
+    for(const id of Object.keys(pendingImgs)){
+      log.textContent="画像を送っています（"+id+"）…";
+      await ghPut("files/"+id+".json",await encryptFile(pendingImgs[id]),"admin: pickup image "+id);
+      delete pendingImgs[id];
+    }
+    for(const id of pendingDels.splice(0)){
+      log.textContent="画像を消しています（"+id+"）…";
+      await ghDel("files/"+id+".json","admin: pickup delete "+id);
+    }
+    log.textContent="アプリのデータを更新しています…";
+    const newEnc=await encryptData();
+    const newHtml=INDEX_HTML.replace(/const ENC="[^"]+"/,'const ENC="'+newEnc+'"');
+    if(newHtml===INDEX_HTML)throw new Error("データの差し替えに失敗しました。");
+    await ghPut("index.html",newHtml,"admin: pickup update");
+    INDEX_HTML=newHtml;
+    log.innerHTML='<span class="ok">反映しました。</span> アプリに表示されるまで1分ほどかかることがあります。アプリを開き直して確認してください。';
+  }catch(e){
+    $("#pubErr").textContent="反映できませんでした。\n"+(e.message||e)+"\nもう一度「アプリに反映する」を押してみてください。";
+  }finally{$("#pubBtn").disabled=false}
+});
+</script>
+</body>
+</html>
