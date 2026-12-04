@@ -235,6 +235,8 @@ body.onhome{padding-bottom:calc(196px + env(safe-area-inset-bottom))}
 .admThumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .admThumbs img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
 #admLog{font-size:14px;line-height:1.8;white-space:pre-wrap;margin-top:10px}
+.ptext{font-size:15px;line-height:1.75;color:var(--ink);margin:0 0 8px;white-space:pre-wrap}
+#v-admin textarea{width:100%;font-size:16px;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-family:inherit;line-height:1.6}
 </style>
 </head>
 <body>
@@ -344,9 +346,11 @@ body.onhome{padding-bottom:calc(196px + env(safe-area-inset-bottom))}
     <input type="text" id="admName" placeholder="例：クリスマスポスター">
     <label class="admLab">掲載期限（この日までホーム画面に出ます）</label>
     <input type="date" id="admUntil">
-    <label class="admLab">画像（写真・画像ファイル、またはPDF。複数ページも選べます）</label>
+    <label class="admLab">画像（写真・画像ファイル、またはPDF。複数ページも選べます。文言だけのときは選ばなくて構いません）</label>
     <input type="file" id="admFiles" accept="image/*,.pdf" multiple>
     <div class="admThumbs" id="admThumbs"></div>
+    <label class="admLab">文言（画像がないときは、この文章がそのままホーム画面に出ます）</label>
+    <textarea id="admText" rows="4" placeholder="例：12月28日のウィンターアワーズは、申込制です。詳しくは配布物をご覧ください。"></textarea>
     <button class="admBtn sub2" id="admAddBtn">一覧に加える</button>
     <div class="admErr" id="admAddErr"></div>
     <h3 class="admH">アプリに反映する</h3>
@@ -407,12 +411,13 @@ const expired=h=>h.until&&h.until<T;
 const handCard=h=>`<a class="item" ${lk(h)}><div class="meta"><span class="tag${expired(h)?" old":""}">${esc(expired(h)?"終了":h.cat)}</span>${h.date?`<span>${esc(jd(h.date))}</span>`:""}</div><h3>${esc(h.name)}</h3>${h.from?`<div class="meta">${esc(h.from)}</div>`:""}<div class="go">見る ›</div></a>`;
 const emptyBox=(t,m)=>`<div class="empty"><h3>${esc(t)}</h3>${esc(m)}</div>`;
 const lk=o=>o.img?`href="#doc-${o.img}"`:"";
+const pickItem=p=>`${p.img?`<a class="pitem" ${lk(p)}>${esc(p.name)} <span aria-hidden="true">›</span></a>`:`<div class="pitem" style="color:var(--ink)">${esc(p.name)}</div>`}${p.text?`<p class="ptext">${esc(p.text)}</p>`:""}`;
 const bCard=b=>`<a class="item" ${lk(b)}><h3>${esc(jd(b.date))}の週報</h3>${b.note?`<div class="meta">${esc(b.note)}</div>`:""}<div class="go">週報を見る ›</div></a>`;
 const mCard=m=>`<a class="item" ${lk(m)}><h3>${m.y}年${m.m}月の予定表</h3><div class="go">予定表を見る ›</div></a>`;
 
 const tate=(t,br)=>{let h=esc(String(t??"").replace(/([\d節章])\s*[-－–—~～〜]\s*(?=\d)/g,"$1ー")).replace(/[0-9]{1,3}/g,m=>`<span class="tcy">${m}</span>`);if(br)h=h.replace(/([。！？])(?=\S)/g,"$1<br>");return h};
 function renderHome(){
-  const pk=PICKUP.filter(p=>p.img&&!expired(p));$("#pickBand").hidden=!pk.length;const pg=[];pk.forEach(p=>{let x=pg.find(y=>y.k===(p.group||"お知らせ"));if(!x)pg.push(x={k:p.group||"お知らせ",a:[]});x.a.push(p)});$("#pickBand").innerHTML=`${pg.map(x=>`<div class="pickhead"><span class="ptag">PICKUP</span><span class="pt">${esc(x.k)}</span></div>`).join("")}<div class="pickrow"><div class="pickleft">${pg.map(x=>`<div class="pickitems">${x.a.map(p=>`<a class="pitem" ${lk(p)}>${esc(p.name)} <span aria-hidden="true">›</span></a>`).join("")}</div>`).join("")}</div><div class="pickphoto" role="img" aria-label="横浜中央教会のクリスマスイルミネーション"></div></div>`;
+  const pk=PICKUP.filter(p=>(p.img||p.text)&&!expired(p));$("#pickBand").hidden=!pk.length;const pg=[];pk.forEach(p=>{let x=pg.find(y=>y.k===(p.group||"お知らせ"));if(!x)pg.push(x={k:p.group||"お知らせ",a:[]});x.a.push(p)});$("#pickBand").innerHTML=`${pg.map(x=>`<div class="pickhead"><span class="ptag">PICKUP</span><span class="pt">${esc(x.k)}</span></div>`).join("")}<div class="pickrow"><div class="pickleft">${pg.map(x=>`<div class="pickitems">${x.a.map(pickItem).join("")}</div>`).join("")}</div><div class="pickphoto" role="img" aria-label="横浜中央教会のクリスマスイルミネーション"></div></div>`;
   const s=SERMONS.find(x=>x.venue!=="praise")||SERMONS[0];
   const coverLead=s.lead?s.lead.replace(/の説教$/,""):"";
   $("#coverKicker").textContent=`最新の説教　${+s.date.slice(5,7)}月${+s.date.slice(8,10)}日${coverLead?"　"+coverLead:""}`;
@@ -474,7 +479,7 @@ function renderCS(){
   const r=CS.filter(c=>csCat==="すべて"||c.cat===csCat).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   $("#csList").innerHTML=r.length?r.map(csCard).join(""):emptyBox("まだ載っていません","カリキュラムや行事のチラシが届くと、ここに並びます");
 }
-const pastPicks=()=>PICKUP.filter(p=>p.img&&expired(p)).map(p=>({id:p.id,name:p.name,img:p.img,kind:"過去のPICKUP",date:p.until})).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+const pastPicks=()=>PICKUP.filter(p=>(p.img||p.text)&&expired(p)).map(p=>({id:p.id,name:p.name,img:p.img,text:p.text||"",kind:"過去のPICKUP",date:p.until})).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
 const OKINDS=()=>{const k=["あさのことば","ガチコミ"];OTHER.forEach(o=>{const x=o.kind||"その他";if(!k.includes(x))k.push(x)});const ks=k.filter(x=>OTHER.some(o=>(o.kind||"その他")===x));if(pastPicks().length)ks.push("過去のPICKUP");return ks};
 let otherKind=null;
 function renderOther(){const ks=OKINDS();if(!ks.includes(otherKind))otherKind=ks[0];
@@ -482,7 +487,7 @@ function renderOther(){const ks=OKINDS();if(!ks.includes(otherKind))otherKind=ks
   $("#otherChips").querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{otherKind=b.dataset.k;renderOther()}));
   const L=otherKind==="過去のPICKUP"?pastPicks():OTHER.filter(o=>(o.kind||"その他")===otherKind);
   $("#otherList").innerHTML=L.length?`<div class="list">${L.map(docCard).join("")}</div>`:emptyBox("まだ載っていません","");}
-const docCard=o=>o.links?`<a class="item" href="#${esc(o.id)}"><h3>${esc(o.name)}</h3><div class="go">ひらく ›</div></a>`:o.url?`<a class="item" href="${esc(o.url)}" target="_blank" rel="noopener">${o.date?`<div class="meta"><span>${esc(jd(o.date))}</span></div>`:""}<h3>${esc(o.name)}</h3><div class="go">ひらく ›</div></a>`:`<a class="item" ${lk(o)}>${o.date?`<div class="meta"><span>${esc(jd(o.date))}</span></div>`:""}<h3>${esc(o.name)}</h3>${o.img?'<div class="go">見る ›</div>':""}</a>`;
+const docCard=o=>o.links?`<a class="item" href="#${esc(o.id)}"><h3>${esc(o.name)}</h3><div class="go">ひらく ›</div></a>`:o.url?`<a class="item" href="${esc(o.url)}" target="_blank" rel="noopener">${o.date?`<div class="meta"><span>${esc(jd(o.date))}</span></div>`:""}<h3>${esc(o.name)}</h3><div class="go">ひらく ›</div></a>`:o.text&&!o.img?`<div class="item">${o.date?`<div class="meta"><span>${esc(jd(o.date))}</span></div>`:""}<h3>${esc(o.name)}</h3><p class="ptext" style="margin-top:6px">${esc(o.text)}</p></div>`:`<a class="item" ${lk(o)}>${o.date?`<div class="meta"><span>${esc(jd(o.date))}</span></div>`:""}<h3>${esc(o.name)}</h3>${o.text?`<p class="ptext" style="margin-top:6px">${esc(o.text)}</p>`:""}${o.img?'<div class="go">見る ›</div>':""}</a>`;
 function renderShiryo(){
   const g=[];SHIRYO.forEach(o=>{let x=g.find(y=>y.k===(o.group||""));if(!x)g.push(x={k:o.group||"",a:[]});x.a.push(o)});
   $("#shiryoList").innerHTML=SHIRYO.length?g.map(x=>`${x.k?`<div class="mon">${esc(x.k)}</div>`:""}<div class="list">${x.a.map(docCard).join("")}</div>`).join(""):emptyBox("まだ載っていません","");
@@ -589,12 +594,13 @@ function admRender(){
   const t=admToday(),L=RAWD.PICKUP||[];
   $("#admList").innerHTML=L.length?L.map((p,i)=>{const end=p.until&&p.until<t;
     return `<div class="admItem" data-i="${i}"><h4>${esc(p.name)}<span class="admBadge ${end?"end":""}">${end?"終了（その他に表示中）":"掲載中"}</span></h4>
-    <div class="sub" style="margin:0">グループ：${esc(p.group||"お知らせ")}　期限：${esc(p.until||"なし")}</div>
+    <div class="sub" style="margin:0">グループ：${esc(p.group||"お知らせ")}　期限：${esc(p.until||"なし")}${p.img?"":"　画像なし（文言のみ）"}</div>
     <div class="admEdit admHidden">
       <label class="admLab">グループ名</label><input type="text" class="aGroup" value="${esc(p.group||"")}">
       <label class="admLab">名前</label><input type="text" class="aName" value="${esc(p.name||"")}">
       <label class="admLab">掲載期限</label><input type="date" class="aUntil" value="${esc(p.until||"")}">
       <label class="admLab">画像を差し替える場合だけ選んでください</label><input type="file" class="aFiles" accept="image/*,.pdf" multiple>
+      <label class="admLab">文言</label><textarea class="aText" rows="4">${esc(p.text||"")}</textarea>
     </div>
     <div class="admRow"><button class="admBtn sub2 aEdit">変更</button><button class="admBtn danger aDel">削除</button></div></div>`}).join(""):'<p class="sub">まだ何も載っていません。</p>';
   $("#admGroupList").innerHTML=[...new Set(L.map(p=>p.group).filter(Boolean))].map(g=>`<option value="${esc(g)}">`).join("");
@@ -604,7 +610,7 @@ function admRender(){
       const area=el.querySelector(".admEdit");
       if(area.classList.contains("admHidden")){area.classList.remove("admHidden");el.querySelector(".aEdit").textContent="この内容で確定";return}
       const p=RAWD.PICKUP[i];
-      p.group=el.querySelector(".aGroup").value.trim();p.name=el.querySelector(".aName").value.trim();p.until=el.querySelector(".aUntil").value;
+      p.group=el.querySelector(".aGroup").value.trim();p.name=el.querySelector(".aName").value.trim();p.until=el.querySelector(".aUntil").value;p.text=el.querySelector(".aText").value;
       const fs=el.querySelector(".aFiles").files;
       if(fs.length){try{admImgs[p.img]=await admFilesToJpegs(fs)}catch(e){$("#admPubErr").textContent=e.message||String(e);return}}
       admRender();admDirty();
@@ -612,7 +618,7 @@ function admRender(){
     el.querySelector(".aDel").addEventListener("click",()=>{
       const p=RAWD.PICKUP[i];
       if(!confirm("「"+p.name+"」を削除しますか？アプリの「その他」からも消えます。"))return;
-      RAWD.PICKUP.splice(i,1);admDels.push(p.img);delete admImgs[p.img];admRender();admDirty();
+      RAWD.PICKUP.splice(i,1);if(p.img)admDels.push(p.img);delete admImgs[p.img];admRender();admDirty();
     });
   });
 }
@@ -662,16 +668,18 @@ $("#admFiles").addEventListener("change",async()=>{
 });
 $("#admAddBtn").addEventListener("click",async()=>{
   $("#admAddErr").textContent="";
-  const name=$("#admName").value.trim(),group=$("#admGroup").value.trim(),until=$("#admUntil").value,files=$("#admFiles").files;
+  const name=$("#admName").value.trim(),group=$("#admGroup").value.trim(),until=$("#admUntil").value,files=$("#admFiles").files,text=$("#admText").value;
   if(!name){$("#admAddErr").textContent="名前を入れてください。";return}
-  if(!files.length){$("#admAddErr").textContent="画像を選んでください。";return}
+  if(!files.length&&!text.trim()){$("#admAddErr").textContent="画像を選ぶか、文言を入れてください。";return}
   $("#admAddBtn").disabled=true;
   try{
     const id="x"+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);
-    admImgs[id]=await admFilesToJpegs(files);
+    const entry={id,group:group||"お知らせ",name,until};
+    if(files.length){admImgs[id]=await admFilesToJpegs(files);entry.img=id}
+    if(text.trim())entry.text=text;
     if(!Array.isArray(RAWD.PICKUP))RAWD.PICKUP=[];
-    RAWD.PICKUP.unshift({id,group:group||"お知らせ",name,img:id,until});
-    $("#admName").value="";$("#admFiles").value="";$("#admThumbs").innerHTML="";
+    RAWD.PICKUP.unshift(entry);
+    $("#admName").value="";$("#admFiles").value="";$("#admThumbs").innerHTML="";$("#admText").value="";
     admRender();admDirty();
   }catch(e){$("#admAddErr").textContent=e.message||String(e)}
   finally{$("#admAddBtn").disabled=false}
