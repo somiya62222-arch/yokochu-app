@@ -395,7 +395,8 @@ const bibleLinks=ref=>{
   return out;
 };
 
-const CATS=["すべて","行事案内","声明・お知らせ","機関紙・通信","募集・献金","その他"];
+const CATS=["新着","教育・学生青年","行事","神学校","中会・大会","機関紙・通信","その他"];
+const isNewH=h=>!!h.reg&&(Date.now()-new Date(h.reg+"T00:00:00").getTime())<=30*864e5;
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -404,7 +405,7 @@ const jd=d=>{if(!d)return"";const t=new Date(d+"T00:00:00");return `${t.getFullY
 const today=new Date();today.setHours(0,0,0,0);
 const ymd=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;
 const T=ymd(today);
-let cat="すべて",lastList="home";
+let cat="新着",lastList="home";
 
 const sermonCard=s=>s.venue==="praise"?`<a class="item" href="#${s.id}"><div class="meta"><span>${esc(jd(s.date))}</span><span class="tag">YOKOHAMAプレイズ</span></div><h3>${esc(s.title||s.ref)}</h3></a>`:`<a class="item" href="#${s.id}"><div class="meta"><span>${esc(jd(s.date))}</span><span>${esc(s.ref)}</span></div><h3>${esc(s.title)}</h3></a>`;
 const expired=h=>h.until&&h.until<T;
@@ -468,7 +469,7 @@ function renderSermons(){
 function renderHandouts(){
   $("#chips").innerHTML=CATS.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join("");
   const hq=($("#hq")?$("#hq").value.trim():"");
-  const r=HANDOUTS.filter(h=>(cat==="すべて"||h.cat===cat)&&(!hq||(h.name+(h.from||"")+(h.sum||"")+h.cat).includes(hq))).sort((a,b)=>(expired(a)-expired(b))||b.reg.localeCompare(a.reg));
+  const r=HANDOUTS.filter(h=>(cat==="新着"?isNewH(h):h.cat===cat)&&(!hq||(h.name+(h.from||"")+(h.sum||"")+h.cat).includes(hq))).sort((a,b)=>(expired(a)-expired(b))||b.reg.localeCompare(a.reg));
   $("#handoutList").innerHTML=r.length?r.map(handCard).join(""):(hq?emptyBox("見つかりませんでした","別のことばで探してみてください"):emptyBox("まだありません",""));
 }
 let csCat="新着";
