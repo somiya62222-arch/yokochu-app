@@ -396,7 +396,7 @@ const bibleLinks=ref=>{
 };
 
 const CATS=["新着","教育・学生青年","行事","神学校","中会・大会","機関紙・通信","その他"];
-const isNewH=h=>!!h.reg&&(Date.now()-new Date(h.reg+"T00:00:00").getTime())<=30*864e5;
+const isNewH=h=>!!h.reg&&!h.notNew&&(Date.now()-new Date(h.reg+"T00:00:00").getTime())<=30*864e5;
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
