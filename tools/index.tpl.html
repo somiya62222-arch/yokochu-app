@@ -471,12 +471,13 @@ function renderHandouts(){
   const r=HANDOUTS.filter(h=>(cat==="すべて"||h.cat===cat)&&(!hq||(h.name+(h.from||"")+(h.sum||"")+h.cat).includes(hq))).sort((a,b)=>(expired(a)-expired(b))||b.reg.localeCompare(a.reg));
   $("#handoutList").innerHTML=r.length?r.map(handCard).join(""):(hq?emptyBox("見つかりませんでした","別のことばで探してみてください"):emptyBox("まだありません",""));
 }
-let csCat="すべて";
-const CSCATS=["すべて","礼拝プログラム","カリキュラム","行事・チラシ","その他"];
+let csCat="新着";
+const CSCATS=["新着","礼拝プログラム","カリキュラム","行事・チラシ","その他"];
+const isNewCS=c=>{if(!c.date)return false;return (Date.now()-new Date(c.date+"T00:00:00").getTime())<=30*864e5};
 const csCard=c=>`<a class="item" ${lk(c)}><div class="meta"><span class="tag">${esc(c.cat)}</span>${c.date?`<span>${esc(jd(c.date))}</span>`:""}</div><h3>${esc(c.name)}</h3>${c.img?'<div class="go">見る ›</div>':""}</a>`;
 function renderCS(){
   $("#csChips").innerHTML=CSCATS.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===csCat}">${esc(c)}</button>`).join("");
-  const r=CS.filter(c=>csCat==="すべて"||c.cat===csCat).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  const r=CS.filter(c=>csCat==="新着"?isNewCS(c):c.cat===csCat).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   $("#csList").innerHTML=r.length?r.map(csCard).join(""):emptyBox("まだ載っていません","カリキュラムや行事のチラシが届くと、ここに並びます");
 }
 const pastPicks=()=>PICKUP.filter(p=>(p.img||p.text)&&expired(p)).map(p=>({id:p.id,name:p.name,img:p.img,text:p.text||"",kind:"過去のPICKUP",date:p.until})).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
