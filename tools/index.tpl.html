@@ -79,6 +79,10 @@ body.open #lock{display:none}
 .pv img{display:block;width:100%;height:auto;margin:0 0 6px;cursor:zoom-in}
 .pv.zoom img{width:240%;max-width:none;cursor:zoom-out}
 .dlbtn{display:block;width:fit-content;margin:8px auto 20px;padding:7px 18px;border:1.5px solid var(--acc);border-radius:999px;background:transparent;color:var(--acc);font-size:14px;font-family:inherit;cursor:pointer}
+.prbtn{display:block;width:fit-content;margin:10px auto 4px;padding:8px 26px;border:1.5px solid var(--acc);border-radius:999px;background:var(--acc);color:#fff;font-size:15px;font-family:inherit;cursor:pointer}
+#printArea{display:none}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}#printArea img{display:block;width:100%;page-break-after:always;break-after:page}#printArea img:last-child{page-break-after:auto;break-after:auto}}
+@page{size:A4;margin:10mm}
 .hint{font-size:14px;color:var(--mute);margin-top:10px}
 .note{font-size:14px;color:var(--mute);margin-top:18px}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
@@ -519,6 +523,7 @@ function dlPage(b64,name){
     setTimeout(()=>URL.revokeObjectURL(url),4000);
   }catch(_){}
 }
+window.addEventListener("afterprint",()=>{const pa=document.getElementById("printArea");if(pa)pa.innerHTML=""});
 async function openDoc(id){
   const pools=[["home",PICKUP],["bulletin",BULLETINS],["monthly",MONTHLIES],["handouts",HANDOUTS],["cs",CS],["geppo",GEPPO],["shiryo",SHIRYO],["other",OTHER]];
   let o=null,from="home";for(const [k,a] of pools){const f=a.find(x=>x.img===id);if(f){o=f;from=k;break}}
@@ -527,7 +532,7 @@ async function openDoc(id){
   if(!o){show("home");return}
   const title=from==="bulletin"?`${jd(o.date)}の週報`:from==="monthly"?`${o.y}年${o.m}月の予定表`:from==="geppo"?`月報 ${o.y}年${o.m}月号`:o.name;
   lastList=backTo||from;
-  $("#readBody").innerHTML=`<h2>${esc(title)}</h2><div class="hint">読み込んでいます</div><div class="pv" id="pv"></div>`;
+  $("#readBody").innerHTML=`<h2>${esc(title)}</h2><div class="hint">読み込んでいます</div><button type="button" class="prbtn" id="prBtn" hidden>印刷する</button><div class="pv" id="pv"></div>`;
   show("read",from);
   try{
     const r=await fetch(`files/${encodeURIComponent(id)}.json`);if(!r.ok)throw 0;
@@ -541,7 +546,13 @@ async function openDoc(id){
       if(b){dlPage(imgs[+b.dataset.dl],`${id}-${+b.dataset.dl+1}.jpg`);return}
       pv.classList.toggle("zoom");
     });
-    $("#readBody .hint").textContent="画像をタップすると拡大します。もう一度タップで元に戻ります。下のボタンで画像を保存できます";
+    const pb=$("#prBtn");
+    if(pb){pb.hidden=false;pb.addEventListener("click",()=>{
+      const pa=$("#printArea");if(!pa)return;
+      pa.innerHTML=imgs.map(x=>`<img alt="" src="data:image/jpeg;base64,${x}">`).join("");
+      setTimeout(()=>window.print(),80);
+    })}
+    $("#readBody .hint").textContent="「印刷する」ボタンで全ページを印刷できます。画像をタップすると拡大します。もう一度タップで元に戻ります。各ページの下のボタンで画像を保存できます";
   }catch(_){const h=$("#readBody .hint");if(h)h.textContent="読み込めませんでした。通信環境を確かめて、もう一度開いてください"}
 }
 function show(v,tabFor){
@@ -738,5 +749,6 @@ $("#lockForm").addEventListener("submit",async e=>{
   $("#pw").focus()})();
 }
 </script>
+<div id="printArea" aria-hidden="true"></div>
 </body>
 </html>
