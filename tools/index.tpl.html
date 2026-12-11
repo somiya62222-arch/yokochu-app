@@ -81,7 +81,7 @@ body.open #lock{display:none}
 .dlbtn{display:block;width:fit-content;margin:8px auto 20px;padding:7px 18px;border:1.5px solid var(--acc);border-radius:999px;background:transparent;color:var(--acc);font-size:14px;font-family:inherit;cursor:pointer}
 .prbtn{display:block;width:fit-content;margin:10px auto 4px;padding:8px 26px;border:1.5px solid var(--acc);border-radius:999px;background:var(--acc);color:#fff;font-size:15px;font-family:inherit;cursor:pointer}
 #printArea{display:none}
-@media print{body{padding:0!important}body>*:not(#printArea){display:none!important}#printArea{display:block!important}#printArea img{display:block;width:100%;padding:10mm;box-sizing:border-box;page-break-after:always;break-after:page}#printArea img:last-child{page-break-after:auto;break-after:auto}}
+@media print{body{padding:0!important}body>*:not(#printArea){display:none!important}#printArea{display:block!important}#printArea img{display:block;width:190mm;height:277mm;object-fit:contain;margin:10mm auto 0;page-break-after:always;break-after:page}#printArea img:last-child{page-break-after:auto;break-after:auto}}
 @page{size:A4;margin:0}
 .hint{font-size:14px;color:var(--mute);margin-top:10px}
 .note{font-size:14px;color:var(--mute);margin-top:18px}
