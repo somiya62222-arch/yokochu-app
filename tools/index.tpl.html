@@ -470,11 +470,31 @@ function renderSermons(){
   const r=SERMONS.filter(s=>hit(s)&&(q?true:(sMode==="praise"?s.venue==="praise":s.venue!=="praise")));
   $("#sermonList").innerHTML=r.length?r.map(sermonCard).join(""):(q?emptyBox("見つかりませんでした","別のことばで探してみてください"):emptyBox("まだありません",""));
 }
+const seriesCard=g=>{const ms=g.members,f=ms[0];return `<a class="item" href="#series-${encodeURIComponent(g.name)}"><div class="meta"><span class="tag">${esc(f.cat)}</span><span>${ms.length}件</span></div><h3>${esc(g.name)}</h3>${f.from?`<div class="meta">${esc(f.from)}</div>`:""}<div class="go">ひらく ›</div></a>`};
+function openSeries(name){
+  const ms=HANDOUTS.filter(h=>h.series===name).sort((a,b)=>a.name.localeCompare(b.name,"ja",{numeric:true})||(a.reg||"").localeCompare(b.reg||""));
+  if(!ms.length)return false;
+  lastList="handouts";
+  $("#readBody").innerHTML=`<h2>${esc(name)}</h2><p style="color:var(--mute)">号ごとに分かれています。タップすると中身を見られます</p><div class="list">${ms.map(handCard).join("")}</div>`;
+  show("read","handouts");
+  return true;
+}
 function renderHandouts(){
   $("#chips").innerHTML=CATS.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join("");
   const hq=($("#hq")?$("#hq").value.trim():"");
-  const r=HANDOUTS.filter(h=>(cat==="新着"?isNewH(h):h.cat===cat)&&(!hq||(h.name+(h.from||"")+(h.sum||"")+h.cat).includes(hq))).sort((a,b)=>(expired(a)-expired(b))||b.reg.localeCompare(a.reg));
-  $("#handoutList").innerHTML=r.length?r.map(handCard).join(""):(hq?emptyBox("見つかりませんでした","別のことばで探してみてください"):emptyBox("まだありません",""));
+  let r=HANDOUTS.filter(h=>(cat==="新着"?isNewH(h):h.cat===cat)&&(!hq||(h.name+(h.from||"")+(h.sum||"")+h.cat).includes(hq))).sort((a,b)=>(expired(a)-expired(b))||b.reg.localeCompare(a.reg));
+  if(!hq){
+    const out=[],idx={};
+    for(const h of r){
+      if(h.series){
+        if(idx[h.series]){idx[h.series].members.push(h);continue}
+        const g={seriesGroup:true,name:h.series,members:[h]};idx[h.series]=g;out.push(g);continue;
+      }
+      out.push(h);
+    }
+    r=out.flatMap(g=>g.seriesGroup&&g.members.length<2?g.members:[g]);
+  }
+  $("#handoutList").innerHTML=r.length?r.map(x=>x.seriesGroup?seriesCard(x):handCard(x)).join(""):(hq?emptyBox("見つかりませんでした","別のことばで探してみてください"):emptyBox("まだありません",""));
 }
 let csCat="新着";
 const CSCATS=["新着","礼拝プログラム","カリキュラム","行事・チラシ","その他"];
@@ -532,6 +552,7 @@ async function openDoc(id){
   if(!o){show("home");return}
   const title=from==="bulletin"?`${jd(o.date)}の週報`:from==="monthly"?`${o.y}年${o.m}月の予定表`:from==="geppo"?`月報 ${o.y}年${o.m}月号`:o.name;
   lastList=backTo||from;
+  if(o.series)lastList="series-"+encodeURIComponent(o.series);
   $("#readBody").innerHTML=`<h2>${esc(title)}</h2><div class="hint">読み込んでいます</div><button type="button" class="prbtn" id="prBtn" hidden>印刷する</button><div class="pv" id="pv"></div>`;
   show("read",from);
   try{
@@ -569,6 +590,7 @@ function route(){
   if(h==="radio"){show("radio","other");return}
   if(h==="admin"){show("admin","other");if(RAWD)admRender();return}
   if(h.startsWith("doc-")){openDoc(h.slice(4));return}
+  if(h.startsWith("series-")){if(!openSeries(decodeURIComponent(h.slice(7))))show("handouts");return}
   if(!openRead(h))show("home");
 }
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{location.hash=b.dataset.v}));
@@ -588,6 +610,7 @@ try{if(localStorage.getItem("big")==="1")setBig(true)}catch(e){}
 function bootRoute(){
   const h=location.hash.slice(1);
   if(h.startsWith("doc-")){openDoc(h.slice(4));return}
+  if(h.startsWith("series-")){if(openSeries(decodeURIComponent(h.slice(7))))return}
   if(h&&!["home","bulletin","monthly","geppo","sermons","handouts","cs","shiryo","other","radio","admin",""].includes(h)){if(openRead(h))return}
   try{history.replaceState(null,"","#home")}catch(_){}
   show("home");
