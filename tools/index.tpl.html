@@ -475,7 +475,10 @@ function openSeries(name){
   const ms=HANDOUTS.filter(h=>h.series===name).sort((a,b)=>a.name.localeCompare(b.name,"ja",{numeric:true})||(a.reg||"").localeCompare(b.reg||""));
   if(!ms.length)return false;
   lastList="handouts";
-  $("#readBody").innerHTML=`<h2>${esc(name)}</h2><p style="color:var(--mute)">号ごとに分かれています。タップすると中身を見られます</p><div class="list">${ms.map(handCard).join("")}</div>`;
+  const seenL=new Set(),links=[];
+  for(const h of ms){if(h.link&&!seenL.has(h.link)){seenL.add(h.link);links.push(h)}}
+  const linkHtml=links.length?`<div class="list" style="margin-bottom:14px">${links.map(h=>`<a class="item" href="${esc(h.link)}" target="_blank" rel="noopener"><h3>${esc(h.linkLabel||h.link)}</h3><div class="go">ひらく ›</div></a>`).join("")}</div>`:"";
+  $("#readBody").innerHTML=`<h2>${esc(name)}</h2><p style="color:var(--mute)">号ごとに分かれています。タップすると中身を見られます</p>${linkHtml}<div class="list">${ms.map(handCard).join("")}</div>`;
   show("read","handouts");
   return true;
 }
