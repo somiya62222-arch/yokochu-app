@@ -206,6 +206,14 @@ body.onhome{padding-bottom:calc(196px + env(safe-area-inset-bottom))}
 #v-home .crow{display:block;margin-top:12px}
 .clinks{display:flex;flex-wrap:wrap;gap:2px 18px;align-items:center;margin-top:8px}
 .clinks .blinks{flex-direction:row;flex-wrap:wrap;margin-top:0}
+/* ホーム：新着（2026-12-17） */
+#newBand{padding-top:6px;padding-bottom:2px}
+.nlist{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.nrow{display:flex;align-items:baseline;gap:10px;padding:11px 16px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
+.nrow:first-child{border-top:0}
+.ntag{flex:none;font-size:12.5px;font-weight:700;color:var(--acc);white-space:nowrap}
+.nname{flex:1;font-size:16.5px;line-height:1.45}
+.ndate{flex:none;font-size:14px;color:var(--mute)}
 /* 下部メニュー：縦長・太字で見やすく（2026-12-02） */
 .tab{min-height:72px;font-size:12px;font-weight:700;color:var(--ink);gap:3px}
 .tab svg{width:26px;height:26px;stroke-width:1.9}
@@ -257,6 +265,7 @@ body.onhome{padding-bottom:calc(196px + env(safe-area-inset-bottom))}
 <section class="view" id="v-home">
   <div class="hero" role="img" aria-label="横浜中央教会の礼拝堂"></div>
   <div class="wrap"><div class="band" id="pickBand" hidden></div></div>
+  <div class="wrap"><div class="band" id="newBand" hidden><h2 class="sec wkhead">新着</h2><div class="nlist" id="newList"></div></div></div>
   <div class="cover"><div class="wrap">
     <div class="kicker" id="coverKicker">最新の説教</div>
     <h1 id="coverTitle"></h1>
@@ -421,7 +430,20 @@ const bCard=b=>`<a class="item" ${lk(b)}><h3>${esc(jd(b.date))}の週報</h3>${b
 const mCard=m=>`<a class="item" ${lk(m)}><h3>${m.y}年${m.m}月の予定表</h3><div class="go">予定表を見る ›</div></a>`;
 
 const tate=(t,br)=>{let h=esc(String(t??"").replace(/([\d節章])\s*[-－–—~～〜]\s*(?=\d)/g,"$1ー")).replace(/[0-9]{1,3}/g,m=>`<span class="tcy">${m}</span>`);if(br)h=h.replace(/([。！？])(?=\S)/g,"$1<br>");return h};
+function renderNew(){
+  const inW=d=>{if(!d)return false;const df=(new Date(d+"T00:00:00")-today)/864e5;return df>=-7&&df<=1};
+  const rows=[];
+  BULLETINS.forEach(b=>{if(inW(b.date))rows.push({d:b.date,tag:"週報",name:`${+b.date.slice(5,7)}月${+b.date.slice(8,10)}日の週報`,href:"#doc-"+b.img})});
+  SERMONS.forEach(s=>{if(inW(s.date))rows.push({d:s.date,tag:s.venue==="praise"?"プレイズ":"説教",name:s.title||s.ref,href:"#"+s.id})});
+  CS.forEach(c=>{const d=c.reg||c.date;if(inW(d))rows.push({d,tag:"教会学校",name:c.name,href:"#doc-"+c.img})});
+  SHIRYO.forEach(r=>{const d=r.reg||r.date;if(inW(d))rows.push({d,tag:"資料",name:r.name,href:"#doc-"+r.img})});
+  rows.sort((a,b)=>b.d.localeCompare(a.d));
+  const top=rows.slice(0,5);
+  $("#newBand").hidden=!top.length;
+  $("#newList").innerHTML=top.map(r=>`<a class="nrow" href="${r.href}"><span class="ntag">${esc(r.tag)}</span><span class="nname">${esc(r.name)}</span><span class="ndate">${+r.d.slice(5,7)}/${+r.d.slice(8,10)}</span></a>`).join("");
+}
 function renderHome(){
+  renderNew();
   const pk=PICKUP.filter(p=>(p.img||p.text)&&!expired(p));$("#pickBand").hidden=!pk.length;const pg=[];pk.forEach(p=>{let x=pg.find(y=>y.k===(p.group||"お知らせ"));if(!x)pg.push(x={k:p.group||"お知らせ",a:[]});x.a.push(p)});$("#pickBand").innerHTML=`${pg.map(x=>`<div class="pickhead"><span class="ptag">PICKUP</span><span class="pt">${esc(x.k)}</span></div>`).join("")}<div class="pickrow"><div class="pickleft">${pg.map(x=>`<div class="pickitems">${x.a.map(pickItem).join("")}</div>`).join("")}</div><div class="pickphoto" role="img" aria-label="横浜中央教会のクリスマスイルミネーション"></div></div>`;
   const s=SERMONS.find(x=>x.venue!=="praise")||SERMONS[0];
   const coverLead=s.lead?s.lead.replace(/の説教$/,""):"";
