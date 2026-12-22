@@ -437,7 +437,7 @@ function renderNew(){
   SERMONS.forEach(s=>{if(inW(s.date))rows.push({d:s.date,tag:s.venue==="praise"?"プレイズ":"説教",name:s.title||s.ref,href:"#"+s.id})});
   CS.forEach(c=>{const d=c.reg||c.date;if(inW(d))rows.push({d,tag:"教会学校",name:c.name,href:"#doc-"+c.img})});
   SHIRYO.forEach(r=>{const d=r.reg||r.date;if(inW(d))rows.push({d,tag:"資料",name:r.name,href:"#doc-"+r.img})});
-  GEPPO.forEach(g=>{if(inW(g.reg))rows.push({d:g.reg,tag:"月報",name:`${g.y}年${g.m}月号`,href:"#doc-"+g.img})});
+  GEPPO.forEach(g=>{if(inW(g.reg))rows.push({d:g.reg,tag:"月報",name:geppoName(g),href:"#doc-"+g.img})});
   MONTHLIES.forEach(m=>{if(inW(m.reg))rows.push({d:m.reg,tag:"予定表",name:`${m.y}年${m.m}月の予定表`,href:"#doc-"+m.img})});
   rows.sort((a,b)=>b.d.localeCompare(a.d));
   const top=rows.slice(0,5);
@@ -546,10 +546,20 @@ function renderShiryo(){
   $("#shiryoList").innerHTML=SHIRYO.length?g.map(x=>`${x.k?`<div class="mon">${esc(x.k)}</div>`:""}<div class="list">${x.a.map(docCard).join("")}</div>`).join(""):emptyBox("まだ載っていません","");
   renderOther();
 }
+let geppoYear=null;
+function geppoName(g){return g.name||`${g.y}年${g.m}月号`}
+function setGeppoYear(y){geppoYear=y;renderGeppo()}
+function renderGeppo(){
+  if(!GEPPO.length){$("#geppoList").innerHTML=emptyBox("月報はまだ載っていません","");return}
+  const years=[...new Set(GEPPO.map(g=>g.y))].sort((a,b)=>b-a);
+  if(!years.includes(geppoYear))geppoYear=years[0];
+  const items=GEPPO.filter(g=>g.y===geppoYear);
+  $("#geppoList").innerHTML=`<div class="chips" role="group" aria-label="年">${years.map(y=>`<button class="chip" aria-pressed="${y===geppoYear}" onclick="setGeppoYear(${y})">${y}年</button>`).join("")}</div><div class="list">${items.map(g=>`<a class="item" href="#doc-${g.img}"><h3>${esc(geppoName(g))}</h3><div class="go">月報を見る ›</div></a>`).join("")}</div>`;
+}
 function renderDocs(){
   const g={};BULLETINS.forEach(b=>{const k=b.date.slice(0,7);(g[k]=g[k]||[]).push(b)});
   $("#bulletinList").innerHTML=Object.keys(g).map(k=>`<div class="mon">${+k.slice(0,4)}年${+k.slice(5)}月</div><div class="list">${g[k].map(bCard).join("")}</div>`).join("");
-  $("#geppoList").innerHTML=GEPPO.length?`<div class="list">${GEPPO.map(g=>`<a class="item" href="#doc-${g.img}"><h3>${g.y}年${g.m}月号</h3><div class="go">月報を見る ›</div></a>`).join("")}</div>`:emptyBox("月報はまだ載っていません","");
+  renderGeppo();
   $("#monthlyList").innerHTML=`<div class="list">${MONTHLIES.map(mCard).join("")}</div>`;
 }
 const bibleHtml=ref=>{const l=bibleLinks(ref);return l.map(x=>`<a class="blink" href="${esc(x.url)}" target="_blank" rel="noopener">${l.length>1?esc(x.label)+"を":""}bible.comで読む（新共同訳）</a>`).join("")};
@@ -577,7 +587,7 @@ async function openDoc(id){
   let backTo=null;
   if(!o){const sm=SERMONS.find(x=>x.zukai===id);if(sm){o={name:`図解　${sm.title}`};from="sermons";backTo=sm.id}}
   if(!o){show("home");return}
-  const title=from==="bulletin"?`${jd(o.date)}の週報`:from==="monthly"?`${o.y}年${o.m}月の予定表`:from==="geppo"?`月報 ${o.y}年${o.m}月号`:o.name;
+  const title=from==="bulletin"?`${jd(o.date)}の週報`:from==="monthly"?`${o.y}年${o.m}月の予定表`:from==="geppo"?`月報 ${geppoName(o)}`:o.name;
   lastList=backTo||from;
   if(o.series)lastList="series-"+encodeURIComponent(o.series);
   $("#readBody").innerHTML=`<h2>${esc(title)}</h2><div class="hint">読み込んでいます</div><button type="button" class="prbtn" id="prBtn" hidden>印刷する</button><div class="pv" id="pv"></div>`;
