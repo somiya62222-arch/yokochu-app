@@ -446,7 +446,7 @@ function renderNew(){
 }
 function renderHome(){
   renderNew();
-  const pk=PICKUP.filter(p=>(p.img||p.text)&&!expired(p));$("#pickBand").hidden=!pk.length;const pg=[];pk.forEach(p=>{let x=pg.find(y=>y.k===(p.group||"お知らせ"));if(!x)pg.push(x={k:p.group||"お知らせ",a:[]});x.a.push(p)});$("#pickBand").innerHTML=`${pg.map(x=>`<div class="pickhead"><span class="ptag">PICKUP</span><span class="pt">${esc(x.k)}</span></div>`).join("")}<div class="pickrow"><div class="pickleft">${pg.map(x=>`<div class="pickitems">${x.a.map(pickItem).join("")}</div>`).join("")}</div><div class="pickphoto" role="img" aria-label="横浜中央教会のクリスマスイルミネーション"></div></div>`;
+  const pk=PICKUP.filter(p=>(p.img||p.text)&&!expired(p)&&(!p.from||p.from<=T));$("#pickBand").hidden=!pk.length;const pg=[];pk.forEach(p=>{let x=pg.find(y=>y.k===(p.group||"お知らせ"));if(!x)pg.push(x={k:p.group||"お知らせ",a:[]});x.a.push(p)});$("#pickBand").innerHTML=`${pg.map(x=>`<div class="pickhead"><span class="ptag">PICKUP</span><span class="pt">${esc(x.k)}</span></div>`).join("")}<div class="pickrow"><div class="pickleft">${pg.map(x=>`<div class="pickitems">${x.a.map(pickItem).join("")}</div>`).join("")}</div><div class="pickphoto" role="img" aria-label="横浜中央教会のクリスマスイルミネーション"></div></div>`;
   const s=SERMONS.find(x=>x.venue!=="praise")||SERMONS[0];
   const coverLead=s.lead?s.lead.replace(/の説教$/,""):"";
   $("#coverKicker").textContent=`最新の説教　${+s.date.slice(5,7)}月${+s.date.slice(8,10)}日${coverLead?"　"+coverLead:""}`;
@@ -532,7 +532,7 @@ function renderCS(){
   const r=CS.filter(c=>csCat==="新着"?isNewCS(c):c.cat===csCat).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   $("#csList").innerHTML=r.length?r.map(csCard).join(""):emptyBox("まだ載っていません","カリキュラムや行事のチラシが届くと、ここに並びます");
 }
-const pastPicks=()=>PICKUP.filter(p=>(p.img||p.text)&&expired(p)).map(p=>({id:p.id,name:p.name,img:p.img,text:p.text||"",kind:"過去のPICKUP",date:p.until})).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+const pastPicks=()=>PICKUP.filter(p=>(p.img||p.text)&&expired(p)&&(!p.from||p.from<=T)).map(p=>({id:p.id,name:p.name,img:p.img,text:p.text||"",kind:"過去のPICKUP",date:p.until})).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
 const OKINDS=()=>{const k=["あさのことば","ガチコミ"];OTHER.forEach(o=>{const x=o.kind||"その他";if(!k.includes(x))k.push(x)});const ks=k.filter(x=>OTHER.some(o=>(o.kind||"その他")===x));if(pastPicks().length)ks.push("過去のPICKUP");return ks};
 let otherKind=null;
 function renderOther(){const ks=OKINDS();if(!ks.includes(otherKind))otherKind=ks[0];
