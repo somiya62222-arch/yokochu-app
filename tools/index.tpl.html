@@ -439,6 +439,7 @@ function renderNew(){
   SHIRYO.forEach(r=>{const d=r.reg||r.date;if(inW(d))rows.push({d,tag:"資料",name:r.name,href:"#doc-"+r.img})});
   GEPPO.forEach(g=>{if(inW(g.reg))rows.push({d:g.reg,tag:"月報",name:geppoName(g),href:"#doc-"+g.img})});
   MONTHLIES.forEach(m=>{if(inW(m.reg))rows.push({d:m.reg,tag:"予定表",name:`${m.y}年${m.m}月の予定表`,href:"#doc-"+m.img})});
+  HANDOUTS.forEach(h=>{if(inW(h.reg))rows.push({d:h.reg,tag:"配布物",name:h.name,href:"#doc-"+h.img})});
   rows.sort((a,b)=>b.d.localeCompare(a.d));
   const top=rows.slice(0,5);
   $("#newBand").hidden=!top.length;
