@@ -435,7 +435,7 @@ function renderNew(){
   const rows=[];
   BULLETINS.forEach(b=>{if(inW(b.date))rows.push({d:b.date,tag:"週報",name:`${+b.date.slice(5,7)}月${+b.date.slice(8,10)}日の週報`,href:"#doc-"+b.img})});
   SERMONS.forEach(s=>{if(inW(s.date))rows.push({d:s.date,tag:s.venue==="praise"?"プレイズ":"説教",name:s.title||s.ref,href:"#"+s.id})});
-  CS.forEach(c=>{const d=c.reg||c.date;if(inW(d))rows.push({d,tag:"教会学校",name:c.name,href:"#doc-"+c.img})});
+  CS.forEach(c=>{if(c.cat==="礼拝プログラム")return;const d=c.reg||c.date;if(inW(d))rows.push({d,tag:"教会学校",name:c.name,href:"#doc-"+c.img})});
   SHIRYO.forEach(r=>{const d=r.reg||r.date;if(inW(d))rows.push({d,tag:"資料",name:r.name,href:"#doc-"+r.img})});
   GEPPO.forEach(g=>{if(inW(g.reg))rows.push({d:g.reg,tag:"月報",name:geppoName(g),href:"#doc-"+g.img})});
   MONTHLIES.forEach(m=>{if(inW(m.reg))rows.push({d:m.reg,tag:"予定表",name:`${m.y}年${m.m}月の予定表`,href:"#doc-"+m.img})});
